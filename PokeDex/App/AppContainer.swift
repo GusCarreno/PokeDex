@@ -29,7 +29,10 @@ final class AppContainer {
     // MARK: - Factories de ViewModels
 
     func makePokemonListViewModel() -> PokemonListViewModel {
-        PokemonListViewModel(repository: pokemonRepository)
+        PokemonListViewModel(
+            repository: pokemonRepository,
+            favoritesStore: FavoritesStore(modelContext: modelContext)
+        )
     }
 
     func makePokemonDetailViewModel(id: Int, name: String) -> PokemonDetailViewModel {

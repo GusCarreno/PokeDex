@@ -47,13 +47,41 @@ final class PokemonListViewModel {
         }
     }
 
+    /// Ids marcados como favoritos (espejo en memoria de SwiftData para que la
+    /// fila reaccione sin consultar el store en cada render).
+    private(set) var favoriteIDs: Set<Int> = []
+
     private let repository: PokemonRepository
+    private let favoritesStore: FavoritesStore
     private let pageSize: Int
     private var nextOffset: Int? = 0
 
-    init(repository: PokemonRepository, pageSize: Int = 20) {
+    init(repository: PokemonRepository,
+         favoritesStore: FavoritesStore,
+         pageSize: Int = 20) {
         self.repository = repository
+        self.favoritesStore = favoritesStore
         self.pageSize = pageSize
+    }
+
+    // MARK: - Favoritos
+
+    /// Re-sincroniza los favoritos desde el store (llamar al aparecer la pantalla).
+    func refreshFavorites() {
+        favoriteIDs = Set(favoritesStore.fetchAll().map(\.id))
+    }
+
+    func isFavorite(_ pokemon: Pokemon) -> Bool {
+        favoriteIDs.contains(pokemon.id)
+    }
+
+    func toggleFavorite(_ pokemon: Pokemon) {
+        let nowFavorite = favoritesStore.toggle(id: pokemon.id, name: pokemon.name)
+        if nowFavorite {
+            favoriteIDs.insert(pokemon.id)
+        } else {
+            favoriteIDs.remove(pokemon.id)
+        }
     }
 
     /// Punto de entrada de la vista; carga la primera página una sola vez.
@@ -69,6 +97,7 @@ final class PokemonListViewModel {
             let page = try await repository.fetchPokemonList(limit: pageSize, offset: 0)
             pokemons = page.items
             nextOffset = page.nextOffset
+            refreshFavorites()
             state = .loaded
         } catch {
             state = .error(Self.message(for: error))

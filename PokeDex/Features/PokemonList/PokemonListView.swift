@@ -21,6 +21,7 @@ struct PokemonListView: View {
                 prompt: "Buscar por nombre, tipo o número"
             )
             .task { await viewModel.onAppear() }
+            .onAppear { viewModel.refreshFavorites() }
     }
 
     @ViewBuilder
@@ -63,7 +64,11 @@ struct PokemonListView: View {
         List {
             ForEach(pokemons) { pokemon in
                 NavigationLink(value: Route.pokemonDetail(id: pokemon.id, name: pokemon.name)) {
-                    PokemonRowView(pokemon: pokemon)
+                    PokemonRowView(
+                        pokemon: pokemon,
+                        isFavorite: viewModel.isFavorite(pokemon),
+                        onToggleFavorite: { viewModel.toggleFavorite(pokemon) }
+                    )
                 }
                 .task { await viewModel.loadNextPageIfNeeded(currentItem: pokemon) }
             }

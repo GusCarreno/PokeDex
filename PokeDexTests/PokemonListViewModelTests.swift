@@ -10,10 +10,17 @@ struct PokemonListViewModelTests {
         Pokemon(id: id, name: name, types: types, imageURL: nil)
     }
 
+    private func makeSUT(_ result: Result<PokemonPage, APIError>) -> PokemonListViewModel {
+        PokemonListViewModel(
+            repository: MockPokemonRepository(listResult: result),
+            favoritesStore: SwiftDataTestSupport.makeStore()
+        )
+    }
+
     @Test("loadFirstPage: idle → loaded y publica los pokémon")
     func loadFirstPage_loaded() async {
         let page = PokemonPage(items: [pokemon(1, "bulbasaur", [.grass])], nextOffset: 2)
-        let sut = PokemonListViewModel(repository: MockPokemonRepository(listResult: .success(page)))
+        let sut = makeSUT(.success(page))
 
         #expect(sut.state == .idle)
 
@@ -26,9 +33,7 @@ struct PokemonListViewModelTests {
 
     @Test("loadFirstPage: idle → error cuando el repositorio falla")
     func loadFirstPage_error() async {
-        let sut = PokemonListViewModel(
-            repository: MockPokemonRepository(listResult: .failure(.requestFailed(statusCode: 500)))
-        )
+        let sut = makeSUT(.failure(.requestFailed(statusCode: 500)))
 
         await sut.loadFirstPage()
 
@@ -74,7 +79,7 @@ struct PokemonListViewModelTests {
             items: [pokemon(1, "bulbasaur", [.grass, .poison]), pokemon(4, "charmander", [.fire])],
             nextOffset: nil
         )
-        let sut = PokemonListViewModel(repository: MockPokemonRepository(listResult: .success(page)))
+        let sut = makeSUT(.success(page))
         await sut.loadFirstPage()
 
         #expect(sut.availableTypes == [.fire, .grass, .poison]) // orden canónico de PokemonType
@@ -83,5 +88,22 @@ struct PokemonListViewModelTests {
         #expect(sut.isFiltering)
         sut.toggleType(.fire)
         #expect(sut.selectedTypes.isEmpty)
+    }
+
+    @Test("toggleFavorite: refleja el estado en favoriteIDs / isFavorite")
+    func toggleFavorite_updatesState() async {
+        let bulba = pokemon(1, "bulbasaur", [.grass])
+        let sut = makeSUT(.success(PokemonPage(items: [bulba], nextOffset: nil)))
+        await sut.loadFirstPage()
+
+        #expect(sut.isFavorite(bulba) == false)
+
+        sut.toggleFavorite(bulba)
+        #expect(sut.isFavorite(bulba))
+        #expect(sut.favoriteIDs == [1])
+
+        sut.toggleFavorite(bulba)
+        #expect(sut.isFavorite(bulba) == false)
+        #expect(sut.favoriteIDs.isEmpty)
     }
 }
