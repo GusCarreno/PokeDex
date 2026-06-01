@@ -1,7 +1,17 @@
 # PokeDex
 
 App iOS nativa que consume la [PokéAPI](https://pokeapi.co/): listado de Pokémon con
-scroll infinito, buscador, detalle, favoritos persistidos y caché de imágenes.
+scroll infinito, buscador, filtro por tipo, detalle enriquecido (gráfico de stats +
+cadena evolutiva), favoritos persistidos y caché de imágenes.
+
+### Funcionalidades
+- **Listado** con scroll infinito y thumbnails cacheados.
+- **Búsqueda** por cualquier elemento (nombre, número o tipo).
+- **Filtro por tipo** con chips multi-selección (combina con la búsqueda).
+- **Favoritos** con corazón reactivo por fila y pestaña dedicada (SwiftData).
+- **Detalle**: artwork, tipos, medidas, habilidades, gráfico de estadísticas
+  (Swift Charts) y cadena evolutiva navegable.
+- **Red robusta**: reintentos con backoff exponencial y manejo de offline.
 
 ## Stack
 
@@ -58,7 +68,12 @@ App ──► Features ──► Domain ◄── Core (Networking / Persistence
 - **Caché de imágenes**: `ImageCache` (`actor`) combina `NSCache` (memoria) y `URLCache`
   (disco) y deduplica descargas concurrentes de la misma URL.
 - **Favoritos**: SwiftData vía `FavoritesStore`, que encapsula el `ModelContext` para que
-  los view models no dependan directamente de SwiftData.
+  los view models no dependan directamente de SwiftData. El listado espeja los ids en
+  memoria (`favoriteIDs`) y se re-sincroniza al aparecer.
+- **Cadena evolutiva**: se consulta `/pokemon-species` → `/evolution-chain` y se aplana
+  la estructura recursiva; el artwork de cada etapa se deriva del id (sin peticiones extra).
+- **Robustez de red**: `DefaultAPIClient` reintenta fallos transitorios (offline,
+  transporte, 5xx) con backoff exponencial; no reintenta 4xx ni errores de decodificación.
 
 ## Estructura de carpetas
 
