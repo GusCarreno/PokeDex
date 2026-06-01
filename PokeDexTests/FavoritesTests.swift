@@ -6,7 +6,7 @@ import Foundation
 @Suite("Favorites")
 struct FavoritesTests {
 
-    @Test("FavoritesStore: toggle alterna y persiste el estado")
+    @Test("FavoritesStore: toggle toggles and persists the state")
     func store_toggle() {
         let store = SwiftDataTestSupport.makeStore()
 
@@ -23,7 +23,7 @@ struct FavoritesTests {
         #expect(store.fetchAll().isEmpty)
     }
 
-    @Test("FavoritesStore: fetchAll ordena por addedAt descendente")
+    @Test("FavoritesStore: fetchAll sorts by addedAt descending")
     func store_fetchAll_sortedByDateDesc() {
         let context = SwiftDataTestSupport.makeInMemoryContext()
         let store = FavoritesStore(modelContext: context)
@@ -34,10 +34,10 @@ struct FavoritesTests {
                                        addedAt: Date(timeIntervalSince1970: 200)))
         try? context.save()
 
-        #expect(store.fetchAll().map(\.id) == [4, 1]) // el más reciente primero
+        #expect(store.fetchAll().map(\.id) == [4, 1]) // the most recent first
     }
 
-    @Test("FavoritesViewModel: reload publica favoritos y remove los borra")
+    @Test("FavoritesViewModel: reload publishes favorites and remove deletes them")
     func viewModel_reloadAndRemove() {
         let store = SwiftDataTestSupport.makeStore()
         store.toggle(id: 1, name: "bulbasaur")

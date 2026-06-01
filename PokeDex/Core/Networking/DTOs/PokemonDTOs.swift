@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Listado: GET /pokemon?limit=&offset=
+// MARK: - List: GET /pokemon?limit=&offset=
 
 struct PokemonListResponseDTO: Decodable, Sendable {
     let count: Int
@@ -9,18 +9,18 @@ struct PokemonListResponseDTO: Decodable, Sendable {
     let results: [PokemonListItemDTO]
 }
 
-/// Cada elemento del listado solo trae nombre y la URL de su detalle.
+/// Each list item carries only a name and the URL of its detail.
 struct PokemonListItemDTO: Decodable, Sendable {
     let name: String
     let url: String
 
-    /// Extrae el id de la URL ".../pokemon/132/".
+    /// Extracts the id from the URL ".../pokemon/132/".
     var id: Int? {
         url.split(separator: "/").last(where: { !$0.isEmpty }).flatMap { Int($0) }
     }
 }
 
-// MARK: - Detalle: GET /pokemon/{id|name}
+// MARK: - Detail: GET /pokemon/{id|name}
 
 struct PokemonDetailDTO: Decodable, Sendable {
     let id: Int

@@ -1,11 +1,11 @@
 import Foundation
 
-/// ViewModel del listado de Pokémon (MVVM, aislado al `@MainActor`).
+/// ViewModel for the Pokémon list (MVVM, isolated to the `@MainActor`).
 ///
-/// Habla directamente con el `PokemonRepository`. Maneja:
-/// - Carga de la primera página y siguientes (scroll infinito).
-/// - Estado observable de la pantalla (`PokemonListState`).
-/// - Búsqueda local por cualquier elemento (nombre, número o tipo).
+/// Talks directly to the `PokemonRepository`. Handles:
+/// - Loading the first page and subsequent ones (infinite scroll).
+/// - Observable screen state (`PokemonListState`).
+/// - Local search by any element (name, number or type).
 @MainActor
 @Observable
 final class PokemonListViewModel {
@@ -13,18 +13,18 @@ final class PokemonListViewModel {
     private(set) var pokemons: [Pokemon] = []
     private(set) var isLoadingNextPage = false
 
-    /// Texto del buscador (enlazado desde la vista).
+    /// Search field text (bound from the view).
     var searchText = ""
 
-    /// Tipos seleccionados en la barra de chips (filtro adicional, en OR entre sí).
+    /// Types selected in the chip bar (additional filter, OR'd together).
     var selectedTypes: Set<PokemonType> = []
 
-    /// Lista efectiva a mostrar, ya filtrada por buscador + tipos.
+    /// Effective list to display, already filtered by search + types.
     var filteredPokemons: [Pokemon] {
         Self.filter(pokemons, query: searchText, types: selectedTypes)
     }
 
-    /// Tipos presentes en lo ya cargado, en el orden canónico de `PokemonType`.
+    /// Types present in what's already loaded, in `PokemonType`'s canonical order.
     var availableTypes: [PokemonType] {
         let present = Set(pokemons.flatMap(\.types))
         return PokemonType.allCases.filter { $0 != .unknown && present.contains($0) }
@@ -34,7 +34,7 @@ final class PokemonListViewModel {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// Hay algún filtro local activo (texto o tipos).
+    /// Whether any local filter is active (text or types).
     var isFiltering: Bool {
         isSearching || !selectedTypes.isEmpty
     }
@@ -47,8 +47,8 @@ final class PokemonListViewModel {
         }
     }
 
-    /// Ids marcados como favoritos (espejo en memoria de SwiftData para que la
-    /// fila reaccione sin consultar el store en cada render).
+    /// Ids marked as favorites (in-memory mirror of SwiftData so the row
+    /// reacts without querying the store on every render).
     private(set) var favoriteIDs: Set<Int> = []
 
     private let repository: PokemonRepository
@@ -64,9 +64,9 @@ final class PokemonListViewModel {
         self.pageSize = pageSize
     }
 
-    // MARK: - Favoritos
+    // MARK: - Favorites
 
-    /// Re-sincroniza los favoritos desde el store (llamar al aparecer la pantalla).
+    /// Re-syncs favorites from the store (call when the screen appears).
     func refreshFavorites() {
         favoriteIDs = Set(favoritesStore.fetchAll().map(\.id))
     }
@@ -84,7 +84,7 @@ final class PokemonListViewModel {
         }
     }
 
-    /// Punto de entrada de la vista; carga la primera página una sola vez.
+    /// View entry point; loads the first page only once.
     func onAppear() async {
         guard pokemons.isEmpty, state == .idle else { return }
         await loadFirstPage()
@@ -104,8 +104,8 @@ final class PokemonListViewModel {
         }
     }
 
-    /// Carga la siguiente página al acercarse al final. No pagina mientras hay
-    /// una búsqueda activa (el filtro es local sobre lo ya cargado).
+    /// Loads the next page when nearing the end. Does not paginate while a
+    /// search is active (the filter is local over what's already loaded).
     func loadNextPageIfNeeded(currentItem: Pokemon) async {
         guard !isFiltering,
               !isLoadingNextPage,
@@ -127,13 +127,13 @@ final class PokemonListViewModel {
             pokemons.append(contentsOf: page.items)
             nextOffset = page.nextOffset
         } catch {
-            // Fallamos en silencio en paginación para no romper la lista ya
-            // cargada; el offset se conserva para reintentar al hacer scroll.
+            // Fail silently on pagination so we don't break the already
+            // loaded list; the offset is kept to retry when scrolling.
             nextOffset = offset
         }
     }
 
-    // MARK: - Filtrado (estático y puro → fácil de testear)
+    // MARK: - Filtering (static and pure → easy to test)
 
     static func filter(_ pokemons: [Pokemon],
                        query: String,

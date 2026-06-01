@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import PokeDex
 
-// Serial: estas pruebas comparten el handler estático de StubURLProtocol.
+// Serial: these tests share the static handler of StubURLProtocol.
 @Suite("DefaultAPIClient", .serialized)
 struct APIClientTests {
 
@@ -18,7 +18,7 @@ struct APIClientTests {
         )
     }
 
-    @Test("2xx + JSON válido → decodifica")
+    @Test("2xx + valid JSON → decodes")
     func success_decodes() async throws {
         StubURLProtocol.setHandler { _ in (200, Data(#"{ "name": "ditto" }"#.utf8)) }
         defer { StubURLProtocol.setHandler(nil) }
@@ -27,7 +27,7 @@ struct APIClientTests {
         #expect(result == Echo(name: "ditto"))
     }
 
-    @Test("4xx → requestFailed y NO reintenta")
+    @Test("4xx → requestFailed and does NOT retry")
     func clientError_noRetry() async {
         let counter = AttemptCounter()
         StubURLProtocol.setHandler { _ in counter.increment(); return (404, Data()) }
@@ -37,12 +37,12 @@ struct APIClientTests {
         await #expect(throws: APIError.requestFailed(statusCode: 404)) {
             let _: Echo = try await sut.request(.pokemonDetail(id: 1))
         }
-        #expect(counter.count == 1) // sin reintentos en 4xx
+        #expect(counter.count == 1) // no retries on 4xx
     }
 
-    @Test("JSON inválido → decoding")
+    @Test("Invalid JSON → decoding")
     func badJSON_decodingError() async {
-        StubURLProtocol.setHandler { _ in (200, Data("no soy json".utf8)) }
+        StubURLProtocol.setHandler { _ in (200, Data("i am not json".utf8)) }
         defer { StubURLProtocol.setHandler(nil) }
 
         await #expect(throws: APIError.self) {
@@ -50,7 +50,7 @@ struct APIClientTests {
         }
     }
 
-    @Test("Sin conexión → APIError.offline")
+    @Test("Offline → APIError.offline")
     func offline_mapsError() async {
         StubURLProtocol.setHandler { _ in throw URLError(.notConnectedToInternet) }
         defer { StubURLProtocol.setHandler(nil) }
@@ -60,23 +60,23 @@ struct APIClientTests {
         }
     }
 
-    @Test("5xx transitorio: reintenta y termina con éxito")
+    @Test("Transient 5xx: retries then succeeds")
     func retries_thenSucceeds() async throws {
         let counter = AttemptCounter()
         StubURLProtocol.setHandler { _ in
             let attempt = counter.increment()
             return attempt < 3
-                ? (503, Data())                                   // falla los 2 primeros
-                : (200, Data(#"{ "name": "ditto" }"#.utf8))       // éxito al 3.º
+                ? (503, Data())                                   // fails the first 2
+                : (200, Data(#"{ "name": "ditto" }"#.utf8))       // succeeds on the 3rd
         }
         defer { StubURLProtocol.setHandler(nil) }
 
         let result: Echo = try await makeSUT(maxRetries: 2).request(.pokemonDetail(id: 1))
         #expect(result == Echo(name: "ditto"))
-        #expect(counter.count == 3) // 1 intento + 2 reintentos
+        #expect(counter.count == 3) // 1 attempt + 2 retries
     }
 
-    @Test("5xx persistente: agota reintentos y propaga el error")
+    @Test("Persistent 5xx: exhausts retries and propagates the error")
     func retries_exhausted() async {
         let counter = AttemptCounter()
         StubURLProtocol.setHandler { _ in counter.increment(); return (500, Data()) }

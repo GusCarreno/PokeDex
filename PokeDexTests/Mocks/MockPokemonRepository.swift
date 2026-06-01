@@ -1,7 +1,7 @@
 import Foundation
 @testable import PokeDex
 
-/// Doble de prueba del `PokemonRepository` para testear ViewModels sin red.
+/// Test double of `PokemonRepository` to test ViewModels without network.
 final class MockPokemonRepository: PokemonRepository {
     let listResult: Result<PokemonPage, APIError>
     let detailResult: Result<PokemonDetail, APIError>

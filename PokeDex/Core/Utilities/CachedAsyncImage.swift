@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Imagen remota con caché en dos niveles (memoria + disco) vía `ImageCaching`.
+/// Remote image with two-level cache (memory + disk) via `ImageCaching`.
 ///
-/// Reemplaza a `AsyncImage` para reutilizar la caché de la app y deduplicar
-/// descargas. Muestra un placeholder mientras carga y un ícono si falla.
+/// Replaces `AsyncImage` to reuse the app's cache and deduplicate
+/// downloads. Shows a placeholder while loading and an icon if it fails.
 struct CachedAsyncImage: View {
     private enum Phase: Equatable {
         case loading

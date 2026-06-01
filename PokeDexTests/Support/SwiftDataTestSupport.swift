@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 @testable import PokeDex
 
-/// Utilidades para tests que usan SwiftData con un contenedor en memoria
-/// (aislado por test, sin tocar disco).
+/// Utilities for tests that use SwiftData with an in-memory container
+/// (isolated per test, without touching disk).
 @MainActor
 enum SwiftDataTestSupport {
     static func makeInMemoryContext() -> ModelContext {

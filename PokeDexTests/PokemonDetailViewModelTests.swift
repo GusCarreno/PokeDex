@@ -29,7 +29,7 @@ struct PokemonDetailViewModelTests {
         )
     }
 
-    @Test("onAppear: carga detalle + evolución → .loaded")
+    @Test("onAppear: loads detail + evolution → .loaded")
     func load_loaded() async {
         let stages = [
             EvolutionStage(id: 1, name: "bulbasaur", imageURL: nil),
@@ -43,7 +43,7 @@ struct PokemonDetailViewModelTests {
         #expect(sut.evolution.map(\.id) == [1, 2])
     }
 
-    @Test("load: error del detalle → .error")
+    @Test("load: detail error → .error")
     func load_error() async {
         let sut = makeSUT(detail: .failure(.requestFailed(statusCode: 404)))
 
@@ -52,11 +52,11 @@ struct PokemonDetailViewModelTests {
         if case .error = sut.state {
             // ok
         } else {
-            Issue.record("Esperaba .error, fue \(sut.state)")
+            Issue.record("Expected .error, was \(sut.state)")
         }
     }
 
-    @Test("La evolución que falla no rompe la pantalla")
+    @Test("A failing evolution does not break the screen")
     func evolutionFailure_keepsLoaded() async {
         let sut = makeSUT(detail: .success(sampleDetail()),
                           evolution: .failure(.transport("offline")))
@@ -67,7 +67,7 @@ struct PokemonDetailViewModelTests {
         #expect(sut.evolution.isEmpty)
     }
 
-    @Test("toggleFavorite alterna el estado y persiste")
+    @Test("toggleFavorite toggles the state and persists")
     func toggleFavorite() async {
         let store = SwiftDataTestSupport.makeStore()
         let sut = makeSUT(detail: .success(sampleDetail()), store: store)

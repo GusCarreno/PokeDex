@@ -1,6 +1,6 @@
 import Foundation
 
-/// ViewModel de favoritos. Lee/borra desde `FavoritesStore` (SwiftData).
+/// Favorites ViewModel. Reads/deletes from `FavoritesStore` (SwiftData).
 @MainActor
 @Observable
 final class FavoritesViewModel {

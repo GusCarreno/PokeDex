@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// Destinos de navegación. Al ser `Hashable` se apilan en el `NavigationPath`.
-/// Lleva solo `id` y `name`: el detalle completo lo carga su ViewModel.
+/// Navigation destinations. Being `Hashable`, they're pushed onto the `NavigationPath`.
+/// It carries only `id` and `name`: the full detail is loaded by its ViewModel.
 enum Route: Hashable {
     case pokemonDetail(id: Int, name: String)
 }
 
-/// Coordinator ligero: centraliza el estado de navegación (tab seleccionado y un
-/// `NavigationPath` por pestaña). Las vistas usan `NavigationLink(value:)`, así que
-/// el coordinator solo posee el estado; no hay coordinators anidados.
+/// Lightweight coordinator: centralizes navigation state (the selected tab and one
+/// `NavigationPath` per tab). Views use `NavigationLink(value:)`, so the coordinator
+/// only owns the state; there are no nested coordinators.
 @MainActor
 @Observable
 final class AppCoordinator {

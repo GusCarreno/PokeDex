@@ -17,7 +17,7 @@ struct PokemonListViewModelTests {
         )
     }
 
-    @Test("loadFirstPage: idle → loaded y publica los pokémon")
+    @Test("loadFirstPage: idle → loaded and publishes the pokémon")
     func loadFirstPage_loaded() async {
         let page = PokemonPage(items: [pokemon(1, "bulbasaur", [.grass])], nextOffset: 2)
         let sut = makeSUT(.success(page))
@@ -31,7 +31,7 @@ struct PokemonListViewModelTests {
         #expect(sut.pokemons.first?.name == "bulbasaur")
     }
 
-    @Test("loadFirstPage: idle → error cuando el repositorio falla")
+    @Test("loadFirstPage: idle → error when the repository fails")
     func loadFirstPage_error() async {
         let sut = makeSUT(.failure(.requestFailed(statusCode: 500)))
 
@@ -40,12 +40,12 @@ struct PokemonListViewModelTests {
         if case .error = sut.state {
             // ok
         } else {
-            Issue.record("Se esperaba estado .error, fue \(sut.state)")
+            Issue.record("Expected .error state, was \(sut.state)")
         }
         #expect(sut.pokemons.isEmpty)
     }
 
-    @Test("Búsqueda: filtra por nombre, tipo y número")
+    @Test("Search: filters by name, type and number")
     func search_filtersByAnyElement() {
         let list = [
             pokemon(1, "bulbasaur", [.grass, .poison]),
@@ -59,7 +59,7 @@ struct PokemonListViewModelTests {
         #expect(PokemonListViewModel.filter(list, query: "").count == 2)
     }
 
-    @Test("Filtro por tipo: OR entre tipos, y combina con el texto")
+    @Test("Filter by type: OR between types, and combines with the text")
     func filter_byType_andCombinesWithQuery() {
         let list = [
             pokemon(1, "bulbasaur", [.grass, .poison]),
@@ -73,7 +73,7 @@ struct PokemonListViewModelTests {
         #expect(PokemonListViewModel.filter(list, query: "char", types: [.water]).isEmpty)
     }
 
-    @Test("availableTypes y toggleType reflejan lo cargado")
+    @Test("availableTypes and toggleType reflect what is loaded")
     func availableTypes_andToggle() async {
         let page = PokemonPage(
             items: [pokemon(1, "bulbasaur", [.grass, .poison]), pokemon(4, "charmander", [.fire])],
@@ -82,7 +82,7 @@ struct PokemonListViewModelTests {
         let sut = makeSUT(.success(page))
         await sut.loadFirstPage()
 
-        #expect(sut.availableTypes == [.fire, .grass, .poison]) // orden canónico de PokemonType
+        #expect(sut.availableTypes == [.fire, .grass, .poison]) // canonical order of PokemonType
         sut.toggleType(.fire)
         #expect(sut.selectedTypes == [.fire])
         #expect(sut.isFiltering)
@@ -90,7 +90,7 @@ struct PokemonListViewModelTests {
         #expect(sut.selectedTypes.isEmpty)
     }
 
-    @Test("toggleFavorite: refleja el estado en favoriteIDs / isFavorite")
+    @Test("toggleFavorite: reflects the state in favoriteIDs / isFavorite")
     func toggleFavorite_updatesState() async {
         let bulba = pokemon(1, "bulbasaur", [.grass])
         let sut = makeSUT(.success(PokemonPage(items: [bulba], nextOffset: nil)))

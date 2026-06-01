@@ -20,7 +20,7 @@ struct EvolutionChainDTO: Decodable, Sendable {
     let chain: ChainLinkDTO
 }
 
-/// Nodo recursivo de la cadena evolutiva.
+/// Recursive node of the evolution chain.
 struct ChainLinkDTO: Decodable, Sendable {
     let species: NamedResourceDTO
     let evolvesTo: [ChainLinkDTO]

@@ -1,10 +1,10 @@
 import Foundation
 
-/// Implementación del `PokemonRepository` contra la PokéAPI.
+/// Implementation of `PokemonRepository` against the PokéAPI.
 ///
-/// El listado (`/pokemon`) solo trae nombre + URL, así que por cada elemento se
-/// pide su detalle (`/pokemon/{id}`) **en paralelo** con un `TaskGroup`,
-/// preservando el orden, para obtener tipos e imagen.
+/// The list (`/pokemon`) only brings name + URL, so for each item
+/// its detail (`/pokemon/{id}`) is requested **in parallel** with a `TaskGroup`,
+/// preserving the order, to obtain types and image.
 final class PokemonRepositoryImpl: PokemonRepository {
     private let apiClient: APIClient
 
@@ -32,13 +32,13 @@ final class PokemonRepositoryImpl: PokemonRepository {
     func fetchEvolutionChain(forPokemonID id: Int) async throws -> [EvolutionStage] {
         let species: PokemonSpeciesDTO = try await apiClient.request(.pokemonSpecies(id: id))
         guard let chainID = EvolutionMapper.chainID(from: species) else {
-            throw APIError.decoding("URL de cadena evolutiva inválida.")
+            throw APIError.decoding("Invalid evolution chain URL.")
         }
         let chain: EvolutionChainDTO = try await apiClient.request(.evolutionChain(id: chainID))
         return EvolutionMapper.flatten(chain)
     }
 
-    /// Descarga los detalles en paralelo y los devuelve en el mismo orden que los ids.
+    /// Downloads the details in parallel and returns them in the same order as the ids.
     private func fetchDetails(ids: [Int]) async throws -> [Pokemon] {
         let apiClient = self.apiClient
 

@@ -1,9 +1,9 @@
 import Foundation
 
-/// Tipos de Pokémon soportados por la PokéAPI.
+/// Pokémon types supported by the PokéAPI.
 ///
-/// Modelo de dominio puro: no conoce JSON ni UI. El color asociado se define en
-/// `PokemonType+Color` (capa de UI) y el mapeo desde la API en el mapper de datos.
+/// Pure domain model: it knows nothing about JSON or UI. The associated color is defined in
+/// `PokemonType+Color` (UI layer) and the mapping from the API in the data mapper.
 enum PokemonType: String, CaseIterable, Sendable, Identifiable, Hashable {
     case normal, fire, water, electric, grass, ice, fighting, poison, ground
     case flying, psychic, bug, rock, ghost, dragon, dark, steel, fairy, stellar
@@ -11,10 +11,10 @@ enum PokemonType: String, CaseIterable, Sendable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
-    /// Nombre legible para la UI ("Fire", "Water", ...).
+    /// Human-readable name for the UI ("Fire", "Water", ...).
     var displayName: String { rawValue.capitalized }
 
-    /// Crea el tipo a partir del nombre de la API, con fallback seguro.
+    /// Creates the type from the API name, with a safe fallback.
     init(apiName: String) {
         self = PokemonType(rawValue: apiName.lowercased()) ?? .unknown
     }

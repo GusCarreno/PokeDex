@@ -1,14 +1,14 @@
 import Foundation
 
-/// Modelo de dominio para la pantalla de detalle (más rico que `Pokemon`).
+/// Domain model for the detail screen (richer than `Pokemon`).
 struct PokemonDetail: Identifiable, Equatable, Hashable, Sendable {
     let id: Int
     let name: String
     let types: [PokemonType]
     let imageURL: URL?
-    /// Altura en decímetros (como entrega la API).
+    /// Height in decimeters (as the API returns it).
     let heightDecimeters: Int
-    /// Peso en hectogramos (como entrega la API).
+    /// Weight in hectograms (as the API returns it).
     let weightHectograms: Int
     let baseExperience: Int?
     let abilities: [String]
@@ -17,12 +17,12 @@ struct PokemonDetail: Identifiable, Equatable, Hashable, Sendable {
     var displayName: String { name.capitalized }
     var formattedNumber: String { String(format: "#%03d", id) }
 
-    /// Altura en metros ("0.7 m").
+    /// Height in meters ("0.7 m").
     var formattedHeight: String {
         String(format: "%.1f m", Double(heightDecimeters) / 10.0)
     }
 
-    /// Peso en kilogramos ("6.9 kg").
+    /// Weight in kilograms ("6.9 kg").
     var formattedWeight: String {
         String(format: "%.1f kg", Double(weightHectograms) / 10.0)
     }

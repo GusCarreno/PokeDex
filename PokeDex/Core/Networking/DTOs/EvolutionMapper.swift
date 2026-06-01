@@ -1,9 +1,9 @@
 import Foundation
 
-/// Aplana la cadena evolutiva (estructura recursiva) a una lista ordenada de
-/// etapas. En cadenas con ramas (p. ej. Eevee) se recorre en profundidad.
+/// Flattens the evolution chain (a recursive structure) into an ordered list of
+/// stages. For branching chains (e.g. Eevee) it traverses depth-first.
 enum EvolutionMapper {
-    /// Id de la cadena evolutiva a partir de la URL de `/pokemon-species`.
+    /// Evolution chain id derived from the `/pokemon-species` URL.
     static func chainID(from species: PokemonSpeciesDTO) -> Int? {
         resourceID(from: species.evolutionChain.url)
     }
@@ -28,12 +28,12 @@ enum EvolutionMapper {
         return stages
     }
 
-    /// Artwork oficial derivado del id (evita una petición extra por etapa).
+    /// Official artwork derived from the id (avoids an extra request per stage).
     static func officialArtworkURL(id: Int) -> URL? {
         URL(string: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/\(id).png")
     }
 
-    /// Extrae el id final de una URL de recurso de la PokéAPI (".../{id}/").
+    /// Extracts the trailing id from a PokéAPI resource URL (".../{id}/").
     static func resourceID(from url: String) -> Int? {
         url.split(separator: "/").last(where: { !$0.isEmpty }).flatMap { Int($0) }
     }

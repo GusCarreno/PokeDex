@@ -1,6 +1,6 @@
 import Foundation
 
-/// Una etapa de la cadena evolutiva (aplanada a una lista ordenada).
+/// A stage of the evolution chain (flattened into an ordered list).
 struct EvolutionStage: Identifiable, Equatable, Hashable, Sendable {
     let id: Int
     let name: String

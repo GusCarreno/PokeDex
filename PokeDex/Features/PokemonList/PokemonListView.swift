@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Pantalla principal: listado de Pokémon con scroll infinito y buscador.
-/// La navegación al detalle usa `NavigationLink(value:)`, que apila la ruta en el
-/// `NavigationStack` gestionado por el `AppCoordinator`.
+/// Main screen: Pokémon list with infinite scroll and a search field.
+/// Navigation to the detail uses `NavigationLink(value:)`, which pushes the route onto the
+/// `NavigationStack` managed by the `AppCoordinator`.
 struct PokemonListView: View {
     @State private var viewModel: PokemonListViewModel
 
@@ -18,7 +18,7 @@ struct PokemonListView: View {
             .searchable(
                 text: $viewModel.searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Buscar por nombre, tipo o número"
+                prompt: "Search by name, type or number"
             )
             .task { await viewModel.onAppear() }
             .onAppear { viewModel.refreshFavorites() }
@@ -28,7 +28,7 @@ struct PokemonListView: View {
     private var content: some View {
         switch viewModel.state {
         case .idle, .loading:
-            ProgressView("Cargando Pokémon…")
+            ProgressView("Loading Pokémon…")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
         case .error(let message):
@@ -88,24 +88,24 @@ struct PokemonListView: View {
     private var emptyView: some View {
         ContentUnavailableView {
             Label(
-                viewModel.isFiltering ? "Sin resultados" : "Sin Pokémon",
+                viewModel.isFiltering ? "No results" : "No Pokémon",
                 systemImage: "magnifyingglass"
             )
         } description: {
             Text(viewModel.isFiltering
-                 ? "No encontramos Pokémon que coincidan con el filtro."
-                 : "No hay Pokémon para mostrar.")
+                 ? "No Pokémon match the filter."
+                 : "No Pokémon to show.")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func errorView(_ message: String) -> some View {
         ContentUnavailableView {
-            Label("Algo salió mal", systemImage: "exclamationmark.triangle")
+            Label("Something went wrong", systemImage: "exclamationmark.triangle")
         } description: {
             Text(message)
         } actions: {
-            Button("Reintentar") {
+            Button("Retry") {
                 Task { await viewModel.retry() }
             }
             .buttonStyle(.borderedProminent)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Barra horizontal de chips para filtrar el listado por tipo.
+/// Horizontal chip bar to filter the list by type.
 struct TypeFilterBar: View {
     let types: [PokemonType]
     let selected: Set<PokemonType>
@@ -43,7 +43,7 @@ private struct TypeFilterChip: View {
                 )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Filtrar por tipo \(type.displayName)")
+        .accessibilityLabel("Filter by type \(type.displayName)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

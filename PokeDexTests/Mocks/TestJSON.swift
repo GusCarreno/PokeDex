@@ -1,6 +1,6 @@
 import Foundation
 
-/// JSON de prueba que imita las respuestas reales de la PokéAPI.
+/// Test JSON that mimics the real PokéAPI responses.
 enum TestJSON {
     static func detail(id: Int, name: String, type1: String, type2: String?) -> Data {
         var typesJSON = #"{ "slot": 1, "type": { "name": "\#(type1)", "url": "" } }"#
@@ -34,7 +34,7 @@ enum TestJSON {
         return Data(json.utf8)
     }
 
-    /// Listado con `next` no nulo (hay más páginas) y dos resultados.
+    /// Listing with `next` non-nil (there are more pages) and two results.
     static func list(next: Bool) -> Data {
         let nextValue = next ? "\"https://pokeapi.co/api/v2/pokemon?offset=2&limit=2\"" : "null"
         let json = #"""
@@ -51,12 +51,12 @@ enum TestJSON {
         return Data(json.utf8)
     }
 
-    /// Diccionario de respuestas por path para el `MockAPIClient`.
+    /// Dictionary of responses by path for the `MockAPIClient`.
     static func species(chainID: Int) -> Data {
         Data(#"{ "evolution_chain": { "url": "https://pokeapi.co/api/v2/evolution-chain/\#(chainID)/" } }"#.utf8)
     }
 
-    /// Cadena lineal bulbasaur → ivysaur → venusaur.
+    /// Linear chain bulbasaur → ivysaur → venusaur.
     static func evolutionChain() -> Data {
         let json = #"""
         {
@@ -79,7 +79,7 @@ enum TestJSON {
         return Data(json.utf8)
     }
 
-    /// Diccionario de respuestas por path para el `MockAPIClient`.
+    /// Dictionary of responses by path for the `MockAPIClient`.
     static func responses(next: Bool) -> [String: Data] {
         [
             "pokemon": list(next: next),

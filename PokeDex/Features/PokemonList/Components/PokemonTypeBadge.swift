@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Etiqueta con el color del tipo de Pokémon.
+/// Badge with the Pokémon type's color.
 struct PokemonTypeBadge: View {
     let type: PokemonType
 
@@ -11,6 +11,6 @@ struct PokemonTypeBadge: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(type.color, in: Capsule())
-            .accessibilityLabel("Tipo \(type.displayName)")
+            .accessibilityLabel("Type \(type.displayName)")
     }
 }

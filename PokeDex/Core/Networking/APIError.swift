@@ -1,6 +1,6 @@
 import Foundation
 
-/// Errores normalizados de la capa de red.
+/// Normalized errors from the networking layer.
 enum APIError: Error, Equatable, LocalizedError {
     case invalidURL
     case requestFailed(statusCode: Int)
@@ -11,15 +11,15 @@ enum APIError: Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidURL:
-            return "La URL de la petición no es válida."
+            return "The request URL is invalid."
         case .requestFailed(let statusCode):
-            return "El servidor respondió con un error (código \(statusCode))."
+            return "The server responded with an error (code \(statusCode))."
         case .offline:
-            return "Parece que no tienes conexión a internet."
+            return "It looks like you’re offline."
         case .transport(let message):
-            return "Problema de conexión: \(message)"
+            return "Connection problem: \(message)"
         case .decoding(let message):
-            return "No se pudo procesar la respuesta: \(message)"
+            return "Couldn’t process the response: \(message)"
         }
     }
 }

@@ -1,8 +1,8 @@
 import Foundation
 
-/// Traduce los DTOs de red a modelos de dominio (sin JSON keys hacia arriba).
+/// Translates network DTOs into domain models (no JSON keys leaking upward).
 enum PokemonMapper {
-    /// Detalle → modelo de listado (`Pokemon`).
+    /// Detail → list model (`Pokemon`).
     static func mapToPokemon(_ dto: PokemonDetailDTO) -> Pokemon {
         Pokemon(
             id: dto.id,
@@ -12,7 +12,7 @@ enum PokemonMapper {
         )
     }
 
-    /// Detalle → modelo de detalle (`PokemonDetail`).
+    /// Detail → detail model (`PokemonDetail`).
     static func mapToDetail(_ dto: PokemonDetailDTO) -> PokemonDetail {
         PokemonDetail(
             id: dto.id,
@@ -34,7 +34,7 @@ enum PokemonMapper {
             .map { PokemonType(apiName: $0.type.name) }
     }
 
-    /// Prioriza el "official artwork" (mayor calidad) y cae al sprite por defecto.
+    /// Prefers the "official artwork" (higher quality) and falls back to the default sprite.
     private static func imageURL(from sprites: SpritesDTO) -> URL? {
         let string = sprites.other?.officialArtwork?.frontDefault ?? sprites.frontDefault
         return string.flatMap(URL.init(string:))

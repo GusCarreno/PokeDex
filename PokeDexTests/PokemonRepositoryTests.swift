@@ -5,7 +5,7 @@ import Foundation
 @Suite("PokemonRepository")
 struct PokemonRepositoryTests {
 
-    @Test("Lista: mapea items en orden, con tipos e imagen, y calcula nextOffset")
+    @Test("List: maps items in order, with types and image, and computes nextOffset")
     func fetchList_mapsItems() async throws {
         let client = MockAPIClient(responses: TestJSON.responses(next: true))
         let sut = PokemonRepositoryImpl(apiClient: client)
@@ -17,11 +17,11 @@ struct PokemonRepositoryTests {
         #expect(page.items[0].name == "bulbasaur")
         #expect(page.items[0].types == [.grass, .poison])
         #expect(page.items[0].imageURL?.absoluteString == "https://img/official/1.png")
-        #expect(page.items[1].id == 2)            // orden preservado
-        #expect(page.nextOffset == 2)             // hay más páginas
+        #expect(page.items[1].id == 2)            // order preserved
+        #expect(page.nextOffset == 2)             // there are more pages
     }
 
-    @Test("Lista: última página deja nextOffset en nil")
+    @Test("List: last page leaves nextOffset nil")
     func fetchList_lastPage_hasNilNextOffset() async throws {
         let client = MockAPIClient(responses: TestJSON.responses(next: false))
         let sut = PokemonRepositoryImpl(apiClient: client)
@@ -32,7 +32,7 @@ struct PokemonRepositoryTests {
         #expect(page.canLoadMore == false)
     }
 
-    @Test("Detalle: mapea el modelo completo")
+    @Test("Detail: maps the full model")
     func fetchDetail_mapsFullModel() async throws {
         let client = MockAPIClient(responses: TestJSON.responses(next: true))
         let sut = PokemonRepositoryImpl(apiClient: client)
@@ -47,7 +47,7 @@ struct PokemonRepositoryTests {
         #expect(detail.weightHectograms == 69)
     }
 
-    @Test("Evolución: aplana la cadena en orden con ids derivados")
+    @Test("Evolution: flattens the chain in order with derived ids")
     func fetchEvolution_flattensChain() async throws {
         let client = MockAPIClient(responses: TestJSON.responses(next: true))
         let sut = PokemonRepositoryImpl(apiClient: client)
@@ -59,7 +59,7 @@ struct PokemonRepositoryTests {
         #expect(stages[0].imageURL?.absoluteString.hasSuffix("official-artwork/1.png") == true)
     }
 
-    @Test("Lista: propaga el error del APIClient")
+    @Test("List: propagates the APIClient error")
     func fetchList_propagatesError() async {
         let client = MockAPIClient(error: .requestFailed(statusCode: 500))
         let sut = PokemonRepositoryImpl(apiClient: client)

@@ -1,9 +1,9 @@
 import Foundation
 @testable import PokeDex
 
-/// Doble de prueba del `APIClient`. Es un `actor` para serializar el registro de
-/// llamadas (el repositorio dispara peticiones de detalle en paralelo).
-/// Devuelve JSON pre-cargado por path, o un error si se configura.
+/// Test double of `APIClient`. It is an `actor` to serialize the recording of
+/// calls (the repository fires detail requests in parallel).
+/// Returns JSON pre-loaded by path, or an error if configured.
 actor MockAPIClient: APIClient {
     private let responses: [String: Data]
     private let error: APIError?

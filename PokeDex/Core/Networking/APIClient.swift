@@ -1,18 +1,18 @@
 import Foundation
 
-/// Cliente HTTP genérico basado en `URLSession + async/await`. Sin terceros.
+/// Generic HTTP client based on `URLSession + async/await`. No third parties.
 protocol APIClient: Sendable {
     func request<T: Decodable & Sendable>(_ endpoint: Endpoint) async throws -> T
 }
 
-/// Implementación por defecto contra la PokéAPI.
+/// Default implementation against the PokéAPI.
 ///
-/// - La sesión usa un `URLCache` en disco para cachear las respuestas JSON; las
-///   imágenes se cachean aparte en `ImageCache`.
-/// - Reintenta errores transitorios (sin conexión, fallos de transporte y 5xx)
-///   con backoff exponencial. No reintenta 4xx ni errores de decodificación.
-/// - Es `Sendable` por componerse solo de valores `Sendable` y crear el decoder
-///   por petición.
+/// - The session uses an on-disk `URLCache` to cache JSON responses; images are
+///   cached separately in `ImageCache`.
+/// - Retries transient errors (offline, transport failures, and 5xx) with
+///   exponential backoff. It does not retry 4xx or decoding errors.
+/// - It's `Sendable` because it's composed solely of `Sendable` values and creates
+///   the decoder per request.
 final class DefaultAPIClient: APIClient {
     private let session: URLSession
     private let baseURL: URL
@@ -53,7 +53,7 @@ final class DefaultAPIClient: APIClient {
             let (data, response) = try await session.data(from: url)
 
             guard let http = response as? HTTPURLResponse else {
-                throw APIError.transport("Respuesta inesperada del servidor.")
+                throw APIError.transport("Unexpected server response.")
             }
             guard (200..<300).contains(http.statusCode) else {
                 throw APIError.requestFailed(statusCode: http.statusCode)
@@ -93,7 +93,7 @@ final class DefaultAPIClient: APIClient {
         }
     }
 
-    /// Sesión con caché en disco para las respuestas JSON.
+    /// Session with on-disk cache for JSON responses.
     static func makeDefaultSession() -> URLSession {
         let configuration = URLSessionConfiguration.default
         configuration.requestCachePolicy = .returnCacheDataElseLoad

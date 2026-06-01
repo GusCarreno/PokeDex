@@ -1,10 +1,10 @@
 import Foundation
 
-/// `URLProtocol` de prueba: intercepta cualquier petición y responde con lo que
-/// indique un handler configurable, sin tocar la red. Sirve para testear
-/// `DefaultAPIClient` (status codes, JSON inválido, errores de transporte, retry).
+/// Test `URLProtocol`: intercepts any request and responds with whatever
+/// a configurable handler indicates, without touching the network. Used to test
+/// `DefaultAPIClient` (status codes, invalid JSON, transport errors, retry).
 final class StubURLProtocol: URLProtocol {
-    /// Handler invocado por cada petición. Devuelve (status, body) o lanza un error.
+    /// Handler invoked for each request. Returns (status, body) or throws an error.
     typealias Handler = @Sendable (URLRequest) throws -> (Int, Data)
 
     nonisolated(unsafe) private static var handler: Handler?
@@ -20,7 +20,7 @@ final class StubURLProtocol: URLProtocol {
         return handler
     }
 
-    /// Crea una `URLSession` aislada que usa este stub.
+    /// Creates an isolated `URLSession` that uses this stub.
     static func makeSession() -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
@@ -54,7 +54,7 @@ final class StubURLProtocol: URLProtocol {
     override func stopLoading() {}
 }
 
-/// Contador thread-safe de intentos para los tests de retry.
+/// Thread-safe counter of attempts for the retry tests.
 final class AttemptCounter: @unchecked Sendable {
     private let lock = NSLock()
     private var value = 0

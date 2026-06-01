@@ -1,14 +1,14 @@
 import Foundation
 
-/// Contrato del repositorio de Pokémon. Lo define el dominio y lo implementa la
-/// capa de datos, que recibe el `APIClient` (inversión de dependencias).
+/// Contract for the Pokémon repository. Defined by the domain and implemented by
+/// the data layer, which receives the `APIClient` (dependency inversion).
 protocol PokemonRepository: Sendable {
-    /// Página del listado, ya enriquecida con tipos e imagen.
+    /// A page of the list, already enriched with types and image.
     func fetchPokemonList(limit: Int, offset: Int) async throws -> PokemonPage
 
-    /// Detalle completo de un Pokémon por su id.
+    /// Full detail of a Pokémon by its id.
     func fetchPokemonDetail(id: Int) async throws -> PokemonDetail
 
-    /// Cadena evolutiva (aplanada) a la que pertenece el Pokémon.
+    /// The (flattened) evolution chain the Pokémon belongs to.
     func fetchEvolutionChain(forPokemonID id: Int) async throws -> [EvolutionStage]
 }
