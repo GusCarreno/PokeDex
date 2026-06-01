@@ -42,4 +42,14 @@ extension Endpoint {
     static func pokemonDetail(id: Int) -> Endpoint {
         Endpoint(path: "pokemon/\(id)")
     }
+
+    /// `GET /pokemon-species/{id}`
+    static func pokemonSpecies(id: Int) -> Endpoint {
+        Endpoint(path: "pokemon-species/\(id)")
+    }
+
+    /// `GET /evolution-chain/{id}`
+    static func evolutionChain(id: Int) -> Endpoint {
+        Endpoint(path: "evolution-chain/\(id)")
+    }
 }

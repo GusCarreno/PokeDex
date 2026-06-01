@@ -8,4 +8,7 @@ protocol PokemonRepository: Sendable {
 
     /// Detalle completo de un Pokémon por su id.
     func fetchPokemonDetail(id: Int) async throws -> PokemonDetail
+
+    /// Cadena evolutiva (aplanada) a la que pertenece el Pokémon.
+    func fetchEvolutionChain(forPokemonID id: Int) async throws -> [EvolutionStage]
 }

@@ -47,6 +47,18 @@ struct PokemonRepositoryTests {
         #expect(detail.weightHectograms == 69)
     }
 
+    @Test("Evolución: aplana la cadena en orden con ids derivados")
+    func fetchEvolution_flattensChain() async throws {
+        let client = MockAPIClient(responses: TestJSON.responses(next: true))
+        let sut = PokemonRepositoryImpl(apiClient: client)
+
+        let stages = try await sut.fetchEvolutionChain(forPokemonID: 1)
+
+        #expect(stages.map(\.id) == [1, 2, 3])
+        #expect(stages.map(\.name) == ["bulbasaur", "ivysaur", "venusaur"])
+        #expect(stages[0].imageURL?.absoluteString.hasSuffix("official-artwork/1.png") == true)
+    }
+
     @Test("Lista: propaga el error del APIClient")
     func fetchList_propagatesError() async {
         let client = MockAPIClient(error: .requestFailed(statusCode: 500))

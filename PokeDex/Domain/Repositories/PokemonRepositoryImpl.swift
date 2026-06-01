@@ -29,6 +29,15 @@ final class PokemonRepositoryImpl: PokemonRepository {
         return PokemonMapper.mapToDetail(dto)
     }
 
+    func fetchEvolutionChain(forPokemonID id: Int) async throws -> [EvolutionStage] {
+        let species: PokemonSpeciesDTO = try await apiClient.request(.pokemonSpecies(id: id))
+        guard let chainID = EvolutionMapper.chainID(from: species) else {
+            throw APIError.decoding("URL de cadena evolutiva inválida.")
+        }
+        let chain: EvolutionChainDTO = try await apiClient.request(.evolutionChain(id: chainID))
+        return EvolutionMapper.flatten(chain)
+    }
+
     /// Descarga los detalles en paralelo y los devuelve en el mismo orden que los ids.
     private func fetchDetails(ids: [Int]) async throws -> [Pokemon] {
         let apiClient = self.apiClient

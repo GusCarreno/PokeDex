@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 
 /// Detalle de un Pokémon: imagen grande, tipos, medidas, habilidades y stats.
 struct PokemonDetailView: View {
@@ -74,13 +75,62 @@ struct PokemonDetailView: View {
 
                 if !detail.stats.isEmpty {
                     section("Estadísticas base") {
-                        VStack(spacing: 8) {
-                            ForEach(detail.stats) { statRow($0) }
-                        }
+                        statsChart(detail.stats)
+                    }
+                }
+
+                if !viewModel.evolution.isEmpty {
+                    section("Cadena evolutiva") {
+                        evolutionRow(viewModel.evolution)
                     }
                 }
             }
             .padding()
+        }
+    }
+
+    /// Gráfico de barras horizontales de las estadísticas base (Swift Charts).
+    private func statsChart(_ stats: [PokemonStat]) -> some View {
+        Chart(stats) { stat in
+            BarMark(
+                x: .value("Valor", stat.value),
+                y: .value("Stat", stat.displayName)
+            )
+            .foregroundStyle(.tint)
+            .annotation(position: .trailing) {
+                Text("\(stat.value)")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .chartXScale(domain: 0...255)
+        .chartXAxis(.hidden)
+        .frame(height: CGFloat(stats.count) * 34)
+    }
+
+    /// Etapas de evolución; cada una navega a su propio detalle.
+    private func evolutionRow(_ stages: [EvolutionStage]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                ForEach(Array(stages.enumerated()), id: \.element.id) { index, stage in
+                    if index > 0 {
+                        Image(systemName: "arrow.right")
+                            .foregroundStyle(.secondary)
+                    }
+                    NavigationLink(value: Route.pokemonDetail(id: stage.id, name: stage.name)) {
+                        VStack(spacing: 4) {
+                            CachedAsyncImage(url: stage.imageURL)
+                                .frame(width: 72, height: 72)
+                                .background(Color(.secondarySystemBackground))
+                                .clipShape(Circle())
+                            Text(stage.displayName)
+                                .font(.caption)
+                                .foregroundStyle(stage.id == viewModel.id ? Color.accentColor : .primary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 
@@ -91,18 +141,6 @@ struct PokemonDetailView: View {
             if let exp = detail.baseExperience {
                 labeled("Exp. base", "\(exp)")
             }
-        }
-    }
-
-    private func statRow(_ stat: PokemonStat) -> some View {
-        HStack {
-            Text(stat.displayName)
-                .font(.subheadline)
-                .frame(width: 130, alignment: .leading)
-            ProgressView(value: Double(min(stat.value, 200)), total: 200)
-            Text("\(stat.value)")
-                .font(.subheadline.monospacedDigit())
-                .frame(width: 40, alignment: .trailing)
         }
     }
 

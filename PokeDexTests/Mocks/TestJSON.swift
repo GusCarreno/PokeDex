@@ -52,11 +52,41 @@ enum TestJSON {
     }
 
     /// Diccionario de respuestas por path para el `MockAPIClient`.
+    static func species(chainID: Int) -> Data {
+        Data(#"{ "evolution_chain": { "url": "https://pokeapi.co/api/v2/evolution-chain/\#(chainID)/" } }"#.utf8)
+    }
+
+    /// Cadena lineal bulbasaur → ivysaur → venusaur.
+    static func evolutionChain() -> Data {
+        let json = #"""
+        {
+          "chain": {
+            "species": { "name": "bulbasaur", "url": "https://pokeapi.co/api/v2/pokemon-species/1/" },
+            "evolves_to": [
+              {
+                "species": { "name": "ivysaur", "url": "https://pokeapi.co/api/v2/pokemon-species/2/" },
+                "evolves_to": [
+                  {
+                    "species": { "name": "venusaur", "url": "https://pokeapi.co/api/v2/pokemon-species/3/" },
+                    "evolves_to": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+        """#
+        return Data(json.utf8)
+    }
+
+    /// Diccionario de respuestas por path para el `MockAPIClient`.
     static func responses(next: Bool) -> [String: Data] {
         [
             "pokemon": list(next: next),
             "pokemon/1": detail(id: 1, name: "bulbasaur", type1: "grass", type2: "poison"),
-            "pokemon/2": detail(id: 2, name: "ivysaur", type1: "grass", type2: "poison")
+            "pokemon/2": detail(id: 2, name: "ivysaur", type1: "grass", type2: "poison"),
+            "pokemon-species/1": species(chainID: 1),
+            "evolution-chain/1": evolutionChain()
         ]
     }
 }
