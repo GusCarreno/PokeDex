@@ -4,6 +4,7 @@ import Foundation
 enum APIError: Error, Equatable, LocalizedError {
     case invalidURL
     case requestFailed(statusCode: Int)
+    case offline
     case transport(String)
     case decoding(String)
 
@@ -13,6 +14,8 @@ enum APIError: Error, Equatable, LocalizedError {
             return "La URL de la petición no es válida."
         case .requestFailed(let statusCode):
             return "El servidor respondió con un error (código \(statusCode))."
+        case .offline:
+            return "Parece que no tienes conexión a internet."
         case .transport(let message):
             return "Problema de conexión: \(message)"
         case .decoding(let message):
