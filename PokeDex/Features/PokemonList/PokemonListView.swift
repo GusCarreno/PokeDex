@@ -42,41 +42,56 @@ struct PokemonListView: View {
     private var listView: some View {
         let pokemons = viewModel.filteredPokemons
 
-        if pokemons.isEmpty {
-            emptyView
-        } else {
-            List {
-                ForEach(pokemons) { pokemon in
-                    NavigationLink(value: Route.pokemonDetail(id: pokemon.id, name: pokemon.name)) {
-                        PokemonRowView(pokemon: pokemon)
-                    }
-                    .task { await viewModel.loadNextPageIfNeeded(currentItem: pokemon) }
-                }
-
-                if viewModel.isLoadingNextPage {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    }
-                    .listRowSeparator(.hidden)
-                }
+        VStack(spacing: 0) {
+            if !viewModel.availableTypes.isEmpty {
+                TypeFilterBar(
+                    types: viewModel.availableTypes,
+                    selected: viewModel.selectedTypes,
+                    onToggle: viewModel.toggleType
+                )
             }
-            .listStyle(.plain)
+
+            if pokemons.isEmpty {
+                emptyView
+            } else {
+                loadedList(pokemons)
+            }
         }
+    }
+
+    private func loadedList(_ pokemons: [Pokemon]) -> some View {
+        List {
+            ForEach(pokemons) { pokemon in
+                NavigationLink(value: Route.pokemonDetail(id: pokemon.id, name: pokemon.name)) {
+                    PokemonRowView(pokemon: pokemon)
+                }
+                .task { await viewModel.loadNextPageIfNeeded(currentItem: pokemon) }
+            }
+
+            if viewModel.isLoadingNextPage {
+                HStack {
+                    Spacer()
+                    ProgressView()
+                    Spacer()
+                }
+                .listRowSeparator(.hidden)
+            }
+        }
+        .listStyle(.plain)
     }
 
     private var emptyView: some View {
         ContentUnavailableView {
             Label(
-                viewModel.isSearching ? "Sin resultados" : "Sin Pokémon",
+                viewModel.isFiltering ? "Sin resultados" : "Sin Pokémon",
                 systemImage: "magnifyingglass"
             )
         } description: {
-            Text(viewModel.isSearching
-                 ? "No encontramos Pokémon que coincidan con “\(viewModel.searchText)”."
+            Text(viewModel.isFiltering
+                 ? "No encontramos Pokémon que coincidan con el filtro."
                  : "No hay Pokémon para mostrar.")
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func errorView(_ message: String) -> some View {

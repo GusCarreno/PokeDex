@@ -53,4 +53,35 @@ struct PokemonListViewModelTests {
         #expect(PokemonListViewModel.filter(list, query: "#004").map(\.id) == [4])
         #expect(PokemonListViewModel.filter(list, query: "").count == 2)
     }
+
+    @Test("Filtro por tipo: OR entre tipos, y combina con el texto")
+    func filter_byType_andCombinesWithQuery() {
+        let list = [
+            pokemon(1, "bulbasaur", [.grass, .poison]),
+            pokemon(4, "charmander", [.fire]),
+            pokemon(7, "squirtle", [.water])
+        ]
+
+        #expect(PokemonListViewModel.filter(list, query: "", types: [.fire]).map(\.id) == [4])
+        #expect(PokemonListViewModel.filter(list, query: "", types: [.fire, .water]).map(\.id) == [4, 7])
+        #expect(PokemonListViewModel.filter(list, query: "saur", types: [.grass]).map(\.id) == [1])
+        #expect(PokemonListViewModel.filter(list, query: "char", types: [.water]).isEmpty)
+    }
+
+    @Test("availableTypes y toggleType reflejan lo cargado")
+    func availableTypes_andToggle() async {
+        let page = PokemonPage(
+            items: [pokemon(1, "bulbasaur", [.grass, .poison]), pokemon(4, "charmander", [.fire])],
+            nextOffset: nil
+        )
+        let sut = PokemonListViewModel(repository: MockPokemonRepository(listResult: .success(page)))
+        await sut.loadFirstPage()
+
+        #expect(sut.availableTypes == [.fire, .grass, .poison]) // orden canónico de PokemonType
+        sut.toggleType(.fire)
+        #expect(sut.selectedTypes == [.fire])
+        #expect(sut.isFiltering)
+        sut.toggleType(.fire)
+        #expect(sut.selectedTypes.isEmpty)
+    }
 }

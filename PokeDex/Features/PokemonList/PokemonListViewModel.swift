@@ -16,13 +16,35 @@ final class PokemonListViewModel {
     /// Texto del buscador (enlazado desde la vista).
     var searchText = ""
 
-    /// Lista efectiva a mostrar, ya filtrada por el buscador.
+    /// Tipos seleccionados en la barra de chips (filtro adicional, en OR entre sí).
+    var selectedTypes: Set<PokemonType> = []
+
+    /// Lista efectiva a mostrar, ya filtrada por buscador + tipos.
     var filteredPokemons: [Pokemon] {
-        Self.filter(pokemons, query: searchText)
+        Self.filter(pokemons, query: searchText, types: selectedTypes)
+    }
+
+    /// Tipos presentes en lo ya cargado, en el orden canónico de `PokemonType`.
+    var availableTypes: [PokemonType] {
+        let present = Set(pokemons.flatMap(\.types))
+        return PokemonType.allCases.filter { $0 != .unknown && present.contains($0) }
     }
 
     var isSearching: Bool {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Hay algún filtro local activo (texto o tipos).
+    var isFiltering: Bool {
+        isSearching || !selectedTypes.isEmpty
+    }
+
+    func toggleType(_ type: PokemonType) {
+        if selectedTypes.contains(type) {
+            selectedTypes.remove(type)
+        } else {
+            selectedTypes.insert(type)
+        }
     }
 
     private let repository: PokemonRepository
@@ -56,7 +78,7 @@ final class PokemonListViewModel {
     /// Carga la siguiente página al acercarse al final. No pagina mientras hay
     /// una búsqueda activa (el filtro es local sobre lo ya cargado).
     func loadNextPageIfNeeded(currentItem: Pokemon) async {
-        guard !isSearching,
+        guard !isFiltering,
               !isLoadingNextPage,
               let offset = nextOffset,
               pokemons.last?.id == currentItem.id else { return }
@@ -82,18 +104,29 @@ final class PokemonListViewModel {
         }
     }
 
-    // MARK: - Búsqueda (estático y puro → fácil de testear)
+    // MARK: - Filtrado (estático y puro → fácil de testear)
 
-    static func filter(_ pokemons: [Pokemon], query: String) -> [Pokemon] {
+    static func filter(_ pokemons: [Pokemon],
+                       query: String,
+                       types: Set<PokemonType> = []) -> [Pokemon] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !term.isEmpty else { return pokemons }
 
         return pokemons.filter { pokemon in
-            pokemon.name.lowercased().contains(term)
-                || pokemon.formattedNumber.lowercased().contains(term)
-                || String(pokemon.id).contains(term)
-                || pokemon.types.contains { $0.rawValue.contains(term) }
+            matchesQuery(pokemon, term: term) && matchesTypes(pokemon, types: types)
         }
+    }
+
+    private static func matchesQuery(_ pokemon: Pokemon, term: String) -> Bool {
+        guard !term.isEmpty else { return true }
+        return pokemon.name.lowercased().contains(term)
+            || pokemon.formattedNumber.lowercased().contains(term)
+            || String(pokemon.id).contains(term)
+            || pokemon.types.contains { $0.rawValue.contains(term) }
+    }
+
+    private static func matchesTypes(_ pokemon: Pokemon, types: Set<PokemonType>) -> Bool {
+        guard !types.isEmpty else { return true }
+        return !Set(pokemon.types).isDisjoint(with: types)
     }
 
     private static func message(for error: Error) -> String {
