@@ -1,0 +1,25 @@
+import Foundation
+
+/// ViewModel de favoritos. Lee/borra desde `FavoritesStore` (SwiftData).
+@MainActor
+@Observable
+final class FavoritesViewModel {
+    private(set) var favorites: [FavoritePokemon] = []
+
+    private let favoritesStore: FavoritesStore
+
+    init(favoritesStore: FavoritesStore) {
+        self.favoritesStore = favoritesStore
+    }
+
+    func reload() {
+        favorites = favoritesStore.fetchAll()
+    }
+
+    func remove(at offsets: IndexSet) {
+        for index in offsets {
+            favoritesStore.remove(favorites[index])
+        }
+        reload()
+    }
+}

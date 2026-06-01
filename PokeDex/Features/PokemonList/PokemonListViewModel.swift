@@ -1,0 +1,102 @@
+import Foundation
+
+/// ViewModel del listado de Pokémon (MVVM, aislado al `@MainActor`).
+///
+/// Habla directamente con el `PokemonRepository`. Maneja:
+/// - Carga de la primera página y siguientes (scroll infinito).
+/// - Estado observable de la pantalla (`PokemonListState`).
+/// - Búsqueda local por cualquier elemento (nombre, número o tipo).
+@MainActor
+@Observable
+final class PokemonListViewModel {
+    private(set) var state: PokemonListState = .idle
+    private(set) var pokemons: [Pokemon] = []
+    private(set) var isLoadingNextPage = false
+
+    /// Texto del buscador (enlazado desde la vista).
+    var searchText = ""
+
+    /// Lista efectiva a mostrar, ya filtrada por el buscador.
+    var filteredPokemons: [Pokemon] {
+        Self.filter(pokemons, query: searchText)
+    }
+
+    var isSearching: Bool {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private let repository: PokemonRepository
+    private let pageSize: Int
+    private var nextOffset: Int? = 0
+
+    init(repository: PokemonRepository, pageSize: Int = 20) {
+        self.repository = repository
+        self.pageSize = pageSize
+    }
+
+    /// Punto de entrada de la vista; carga la primera página una sola vez.
+    func onAppear() async {
+        guard pokemons.isEmpty, state == .idle else { return }
+        await loadFirstPage()
+    }
+
+    func loadFirstPage() async {
+        state = .loading
+        nextOffset = 0
+        do {
+            let page = try await repository.fetchPokemonList(limit: pageSize, offset: 0)
+            pokemons = page.items
+            nextOffset = page.nextOffset
+            state = .loaded
+        } catch {
+            state = .error(Self.message(for: error))
+        }
+    }
+
+    /// Carga la siguiente página al acercarse al final. No pagina mientras hay
+    /// una búsqueda activa (el filtro es local sobre lo ya cargado).
+    func loadNextPageIfNeeded(currentItem: Pokemon) async {
+        guard !isSearching,
+              !isLoadingNextPage,
+              let offset = nextOffset,
+              pokemons.last?.id == currentItem.id else { return }
+
+        await loadNextPage(offset: offset)
+    }
+
+    func retry() async {
+        await loadFirstPage()
+    }
+
+    private func loadNextPage(offset: Int) async {
+        isLoadingNextPage = true
+        defer { isLoadingNextPage = false }
+        do {
+            let page = try await repository.fetchPokemonList(limit: pageSize, offset: offset)
+            pokemons.append(contentsOf: page.items)
+            nextOffset = page.nextOffset
+        } catch {
+            // Fallamos en silencio en paginación para no romper la lista ya
+            // cargada; el offset se conserva para reintentar al hacer scroll.
+            nextOffset = offset
+        }
+    }
+
+    // MARK: - Búsqueda (estático y puro → fácil de testear)
+
+    static func filter(_ pokemons: [Pokemon], query: String) -> [Pokemon] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !term.isEmpty else { return pokemons }
+
+        return pokemons.filter { pokemon in
+            pokemon.name.lowercased().contains(term)
+                || pokemon.formattedNumber.lowercased().contains(term)
+                || String(pokemon.id).contains(term)
+                || pokemon.types.contains { $0.rawValue.contains(term) }
+        }
+    }
+
+    private static func message(for error: Error) -> String {
+        (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+    }
+}
