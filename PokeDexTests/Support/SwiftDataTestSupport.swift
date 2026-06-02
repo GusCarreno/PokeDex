@@ -1,3 +1,11 @@
+//
+//  SwiftDataTestSupport.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import Foundation
 import SwiftData
 @testable import PokeDex

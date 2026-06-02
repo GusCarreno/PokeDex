@@ -1,3 +1,11 @@
+//
+//  PokemonTypeBadge.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import SwiftUI
 
 /// Badge with the Pokémon type's color.

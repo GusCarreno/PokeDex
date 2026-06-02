@@ -1,3 +1,11 @@
+//
+//  FavoritesView.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import SwiftUI
 
 /// List of favorite Pokémon. Allows navigating to the detail and deleting by swiping.

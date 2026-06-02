@@ -1,3 +1,11 @@
+//
+//  PokemonDTOs.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import Foundation
 
 // MARK: - List: GET /pokemon?limit=&offset=

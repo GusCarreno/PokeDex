@@ -1,3 +1,11 @@
+//
+//  APIClient.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import Foundation
 
 /// Generic HTTP client based on `URLSession + async/await`. No third parties.

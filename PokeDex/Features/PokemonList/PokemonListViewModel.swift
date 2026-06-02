@@ -1,3 +1,11 @@
+//
+//  PokemonListViewModel.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import Foundation
 
 /// ViewModel for the Pokémon list (MVVM, isolated to the `@MainActor`).

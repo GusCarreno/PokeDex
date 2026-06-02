@@ -1,3 +1,11 @@
+//
+//  TypeFilterBar.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import SwiftUI
 
 /// Horizontal chip bar to filter the list by type.

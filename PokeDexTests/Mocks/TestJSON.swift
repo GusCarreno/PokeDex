@@ -1,3 +1,11 @@
+//
+//  TestJSON.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import Foundation
 
 /// Test JSON that mimics the real PokéAPI responses.

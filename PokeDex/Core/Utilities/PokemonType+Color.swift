@@ -1,3 +1,11 @@
+//
+//  PokemonType+Color.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import SwiftUI
 
 /// Color associated with each Pokémon type. Lives in the UI layer so that the

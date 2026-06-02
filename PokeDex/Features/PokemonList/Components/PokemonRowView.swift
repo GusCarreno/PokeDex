@@ -1,3 +1,11 @@
+//
+//  PokemonRowView.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import SwiftUI
 
 /// List row: cached thumbnail, name, number, types and favorite.

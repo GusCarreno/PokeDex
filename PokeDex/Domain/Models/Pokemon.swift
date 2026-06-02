@@ -1,3 +1,11 @@
+//
+//  Pokemon.swift
+//  PokeDex
+//
+//  Created by Gustavo Carreño on 6/01/26.
+//  Copyright © 2026
+//
+
 import Foundation
 
 /// Domain model for the list. No JSON keys: it's the result of mapping
