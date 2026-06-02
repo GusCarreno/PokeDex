@@ -52,11 +52,13 @@ final class FavoritesStore {
         try? modelContext.save()
     }
 
+    /// Looks up a favorite by Pokédex id.
+    ///
+    /// We filter in Swift over `fetchAll()` instead of using a `#Predicate`:
+    /// SwiftData's `#Predicate` bridge can trap at runtime (EXC_BREAKPOINT) for
+    /// simple equality fetches, and the favorites set is small enough that an
+    /// in-memory filter is perfectly fine.
     private func favorite(id: Int) -> FavoritePokemon? {
-        var descriptor = FetchDescriptor<FavoritePokemon>(
-            predicate: #Predicate { $0.pokemonID == id }
-        )
-        descriptor.fetchLimit = 1
-        return try? modelContext.fetch(descriptor).first
+        fetchAll().first { $0.pokemonID == id }
     }
 }
