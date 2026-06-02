@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Fila del listado: thumbnail con caché, nombre, número y tipos.
+/// List row: cached thumbnail, name, number, types and favorite.
 struct PokemonRowView: View {
     let pokemon: Pokemon
+    var isFavorite: Bool = false
+    var onToggleFavorite: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 16) {
@@ -28,6 +30,17 @@ struct PokemonRowView: View {
             }
 
             Spacer(minLength: 0)
+
+            // `.borderless` prevents the tap from triggering the row's NavigationLink.
+            Button(action: onToggleFavorite) {
+                Image(systemName: isFavorite ? "heart.fill" : "heart")
+                    .foregroundStyle(isFavorite ? .red : .secondary)
+                    .imageScale(.large)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(isFavorite ? "Remove \(pokemon.displayName) from favorites"
+                                           : "Add \(pokemon.displayName) to favorites")
         }
         .padding(.vertical, 6)
         .contentShape(Rectangle())

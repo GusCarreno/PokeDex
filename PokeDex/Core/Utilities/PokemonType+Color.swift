@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Color asociado a cada tipo de Pokémon. Vive en la capa de UI para que el
-/// modelo de dominio `PokemonType` no dependa de SwiftUI.
+/// Color associated with each Pokémon type. Lives in the UI layer so that the
+/// `PokemonType` domain model doesn't depend on SwiftUI.
 extension PokemonType {
     var color: Color {
         switch self {

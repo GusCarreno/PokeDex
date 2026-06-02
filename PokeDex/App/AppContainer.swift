@@ -1,8 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Composition root / DI manual por singleton. Es el único lugar que conoce las
-/// implementaciones concretas; el resto del código depende de protocolos.
+/// Composition root / manual DI via singleton. It's the only place that knows the
+/// concrete implementations; the rest of the code depends on protocols.
 @MainActor
 final class AppContainer {
     static let shared = AppContainer()
@@ -20,16 +20,19 @@ final class AppContainer {
         do {
             self.modelContainer = try ModelContainer(for: FavoritePokemon.self)
         } catch {
-            fatalError("No se pudo crear el ModelContainer de SwiftData: \(error)")
+            fatalError("Couldn’t create the SwiftData ModelContainer: \(error)")
         }
     }
 
     private var modelContext: ModelContext { modelContainer.mainContext }
 
-    // MARK: - Factories de ViewModels
+    // MARK: - ViewModel Factories
 
     func makePokemonListViewModel() -> PokemonListViewModel {
-        PokemonListViewModel(repository: pokemonRepository)
+        PokemonListViewModel(
+            repository: pokemonRepository,
+            favoritesStore: FavoritesStore(modelContext: modelContext)
+        )
     }
 
     func makePokemonDetailViewModel(id: Int, name: String) -> PokemonDetailViewModel {

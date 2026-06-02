@@ -1,74 +1,89 @@
 # PokeDex
 
-App iOS nativa que consume la [PokéAPI](https://pokeapi.co/): listado de Pokémon con
-scroll infinito, buscador, detalle, favoritos persistidos y caché de imágenes.
+Native iOS app that consumes the [PokéAPI](https://pokeapi.co/): a Pokémon list with
+infinite scroll, search, type filter, an enriched detail screen (stats chart +
+evolution chain), persisted favorites and image caching.
+
+### Features
+- **List** with infinite scroll and cached thumbnails.
+- **Search** by any element (name, number or type).
+- **Type filter** with multi-select chips (combines with the search).
+- **Favorites** with a reactive heart per row and a dedicated tab (SwiftData).
+- **Detail**: artwork, types, measurements, abilities, a stats chart
+  (Swift Charts) and a navigable evolution chain.
+- **Resilient networking**: retries with exponential backoff and offline handling.
 
 ## Stack
 
 - **Swift 6**, Xcode 26+, **iOS 17+**
-- **SwiftUI** para las vistas
-- **MVVM** con view models aislados al `@MainActor` (`@Observable`, iOS 17+)
-- **Coordinator ligero**: enum `Route` + `NavigationStack` gestionados por `AppCoordinator`
-- **URLSession + async/await** (sin terceros): `APIClient` con
-  `request<T: Decodable & Sendable>(_:) async throws -> T` genérico
-- **Repository pattern** con protocolos: `PokemonRepository` → `PokemonRepositoryImpl(apiClient:)`
-- **DI manual por singleton**: `AppContainer` expone repositorios y caché
-- **SwiftData** para favoritos (`FavoritePokemon { id, name, addedAt }`)
-- **Concurrency**: `@MainActor` en view models, `ImageCache` como `actor`, `Sendable` donde corresponde
-- **Tests** (Swift Testing): repository con mock del `APIClient` y view model (loading→loaded / loading→error)
+- **SwiftUI** for the views
+- **MVVM** with view models isolated to the `@MainActor` (`@Observable`, iOS 17+)
+- **Lightweight Coordinator**: `Route` enum + `NavigationStack` managed by `AppCoordinator`
+- **URLSession + async/await** (no third parties): generic `APIClient` with
+  `request<T: Decodable & Sendable>(_:) async throws -> T`
+- **Repository pattern** with protocols: `PokemonRepository` → `PokemonRepositoryImpl(apiClient:)`
+- **Manual DI via singleton**: `AppContainer` exposes repositories and cache
+- **SwiftData** for favorites (`FavoritePokemon { id, name, addedAt }`)
+- **Concurrency**: `@MainActor` on view models, `ImageCache` as an `actor`, `Sendable` where it belongs
+- **Tests** (Swift Testing): repository with a mock `APIClient` and view model (loading→loaded / loading→error)
 
-## Cómo ejecutar
+## How to run
 
 ```bash
-open PokeDex.xcodeproj   # scheme PokeDex, simulador iOS 17+, ⌘R
+open PokeDex.xcodeproj   # scheme PokeDex, iOS 17+ simulator, ⌘R
 ```
 
-Tests: ⌘U, o por terminal:
+Tests: ⌘U, or from the terminal:
 
 ```bash
 xcodebuild test -project PokeDex.xcodeproj -scheme PokeDex \
   -destination 'platform=iOS Simulator,name=iPhone 15 Pro'
 ```
 
-## Arquitectura
+## Architecture
 
-Clean Architecture: las dependencias apuntan siempre hacia el dominio. La capa de UI
-y la de datos dependen de protocolos definidos en `Domain`; `AppContainer` es el único
-punto que conoce las implementaciones concretas.
+Clean Architecture: dependencies always point toward the domain. The UI and data
+layers depend on protocols defined in `Domain`; `AppContainer` is the only place
+that knows the concrete implementations.
 
 ```
 App ──► Features ──► Domain ◄── Core (Networking / Persistence / Utilities)
 ```
 
-- **App** — entrada (`PokeDexApp`), `RootTabView`, `AppCoordinator` (routing) y `AppContainer` (DI).
-- **Features** — una carpeta por pantalla (View + ViewModel): `PokemonList`, `PokemonDetail`, `Favorites`.
-- **Domain** — `Models` (sin JSON keys) y `Repositories` (protocolo + implementación).
+- **App** — entry point (`PokeDexApp`), `RootTabView`, `AppCoordinator` (routing) and `AppContainer` (DI).
+- **Features** — one folder per screen (View + ViewModel): `PokemonList`, `PokemonDetail`, `Favorites`.
+- **Domain** — `Models` (no JSON keys) and `Repositories` (protocol + implementation).
 - **Core** — `Networking` (`APIClient`, `Endpoint`, `APIError`, DTOs + mapper),
   `Persistence` (SwiftData), `Utilities` (`ImageCache` actor, `CachedAsyncImage`, etc.).
 
-## Decisiones clave
+## Key decisions
 
-- **Listado + detalle**: `/pokemon` solo trae nombre + URL, así que por cada elemento se
-  pide su detalle (`/pokemon/{id}`) **en paralelo** con un `TaskGroup`, preservando el orden,
-  para obtener tipos e imagen. El detalle completo se re-consulta al abrir la pantalla
-  (servido al instante desde el `URLCache`).
-- **Scroll infinito**: se carga la siguiente página al renderizar el último elemento.
-- **Buscador**: filtra localmente los Pokémon ya cargados por **cualquier elemento**
-  (nombre, número de Pokédex o tipo). La lógica es estática y pura → testeable.
-- **Caché de imágenes**: `ImageCache` (`actor`) combina `NSCache` (memoria) y `URLCache`
-  (disco) y deduplica descargas concurrentes de la misma URL.
-- **Favoritos**: SwiftData vía `FavoritesStore`, que encapsula el `ModelContext` para que
-  los view models no dependan directamente de SwiftData.
+- **List + detail**: `/pokemon` only returns name + URL, so for each item its detail
+  (`/pokemon/{id}`) is fetched **in parallel** with a `TaskGroup`, preserving order,
+  to obtain types and image. The full detail is re-fetched when opening the screen
+  (served instantly from the `URLCache`).
+- **Infinite scroll**: the next page loads when the last item is rendered.
+- **Search**: filters the already-loaded Pokémon locally by **any element**
+  (name, Pokédex number or type). The logic is static and pure → testable.
+- **Image cache**: `ImageCache` (`actor`) combines `NSCache` (memory) and `URLCache`
+  (disk) and deduplicates concurrent downloads of the same URL.
+- **Favorites**: SwiftData via `FavoritesStore`, which encapsulates the `ModelContext` so
+  the view models don't depend on SwiftData directly. The list mirrors the ids in
+  memory (`favoriteIDs`) and re-syncs on appear.
+- **Evolution chain**: `/pokemon-species` → `/evolution-chain` is queried and the
+  recursive structure is flattened; each stage's artwork is derived from the id (no extra requests).
+- **Networking resilience**: `DefaultAPIClient` retries transient failures (offline,
+  transport, 5xx) with exponential backoff; it does not retry 4xx or decoding errors.
 
-## Estructura de carpetas
+## Folder structure
 
 ```
 PokeDex/
   App/
-    PokeDexApp.swift       // @main
+    PokeDexApp.swift            // @main
     RootTabView.swift           // TabView + NavigationStacks
     AppContainer.swift          // DI singleton
-    AppCoordinator.swift        // enum Route + routing
+    AppCoordinator.swift        // Route enum + routing
   Core/
     Networking/
       APIClient.swift
@@ -88,10 +103,14 @@ PokeDex/
     PokemonDetail/ (View, ViewModel)
     Favorites/     (View, ViewModel)
   Domain/
-    Models/        (Pokemon, PokemonDetail, PokemonType, PokemonPage)
+    Models/        (Pokemon, PokemonDetail, PokemonType, PokemonPage, EvolutionStage)
     Repositories/  (PokemonRepository, PokemonRepositoryImpl)
 PokeDexTests/
   PokemonRepositoryTests.swift
   PokemonListViewModelTests.swift
-  Mocks/           (MockAPIClient, MockPokemonRepository, TestJSON)
+  PokemonDetailViewModelTests.swift
+  FavoritesTests.swift
+  APIClientTests.swift
+  Mocks/    (MockAPIClient, MockPokemonRepository, TestJSON, StubURLProtocol)
+  Support/  (SwiftDataTestSupport)
 ```

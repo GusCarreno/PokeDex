@@ -1,7 +1,7 @@
 import Foundation
 
-/// ViewModel del detalle. Carga el `PokemonDetail` completo por id y gestiona el
-/// estado de favorito (persistido vía `FavoritesStore`/SwiftData).
+/// Detail ViewModel. Loads the full `PokemonDetail` by id and manages the
+/// favorite state (persisted via `FavoritesStore`/SwiftData).
 @MainActor
 @Observable
 final class PokemonDetailViewModel {
@@ -17,6 +17,8 @@ final class PokemonDetailViewModel {
 
     private(set) var state: State = .idle
     private(set) var isFavorite = false
+    /// Evolution chain; loaded separately and does not block the screen if it fails.
+    private(set) var evolution: [EvolutionStage] = []
 
     private let repository: PokemonRepository
     private let favoritesStore: FavoritesStore
@@ -44,9 +46,15 @@ final class PokemonDetailViewModel {
         do {
             let detail = try await repository.fetchPokemonDetail(id: id)
             state = .loaded(detail)
+            await loadEvolution()
         } catch {
             state = .error((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
         }
+    }
+
+    /// Evolution is supplementary: if it fails, the screen remains valid.
+    private func loadEvolution() async {
+        evolution = (try? await repository.fetchEvolutionChain(forPokemonID: id)) ?? []
     }
 
     func toggleFavorite() {

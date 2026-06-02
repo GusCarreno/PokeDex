@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Lista de Pokémon favoritos. Permite navegar al detalle y borrar deslizando.
+/// List of favorite Pokémon. Allows navigating to the detail and deleting by swiping.
 struct FavoritesView: View {
     @State private var viewModel: FavoritesViewModel
 
@@ -10,7 +10,7 @@ struct FavoritesView: View {
 
     var body: some View {
         content
-            .navigationTitle("Favoritos")
+            .navigationTitle("Favorites")
             .onAppear { viewModel.reload() }
     }
 
@@ -18,9 +18,9 @@ struct FavoritesView: View {
     private var content: some View {
         if viewModel.favorites.isEmpty {
             ContentUnavailableView {
-                Label("Sin favoritos", systemImage: "heart")
+                Label("No favorites", systemImage: "heart")
             } description: {
-                Text("Marca un Pokémon con ♥ en su detalle para verlo aquí.")
+                Text("Mark a Pokémon with ♥ on its detail screen to see it here.")
             }
         } else {
             List {

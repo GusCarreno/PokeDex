@@ -1,6 +1,6 @@
 import Foundation
 
-/// Estado de la carga inicial de la pantalla de listado.
+/// State of the initial load of the list screen.
 enum PokemonListState: Equatable {
     case idle
     case loading

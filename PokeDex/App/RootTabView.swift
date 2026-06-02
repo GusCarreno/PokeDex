@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Vista raíz: TabView con Pokédex y Favoritos. Cada pestaña tiene su propio
-/// `NavigationStack` enlazado a un path del `AppCoordinator`, y ambas registran
-/// el destino de navegación (`Route`) resolviéndolo con el `AppContainer`.
+/// Root view: a TabView with Pokédex and Favorites. Each tab has its own
+/// `NavigationStack` bound to a path on the `AppCoordinator`, and both register
+/// the navigation destination (`Route`), resolving it via the `AppContainer`.
 struct RootTabView: View {
     @Bindable var coordinator: AppCoordinator
     let container: AppContainer
@@ -14,7 +14,7 @@ struct RootTabView: View {
                 .tag(AppCoordinator.Tab.list)
 
             favoritesTab
-                .tabItem { Label("Favoritos", systemImage: "heart.fill") }
+                .tabItem { Label("Favorites", systemImage: "heart.fill") }
                 .tag(AppCoordinator.Tab.favorites)
         }
         .environment(\.imageCache, container.imageCache)

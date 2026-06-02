@@ -1,11 +1,11 @@
 import Foundation
 import SwiftData
 
-/// Acceso a los favoritos persistidos con SwiftData. Encapsula el `ModelContext`
-/// para que los ViewModels no dependan directamente de SwiftData.
+/// Access to the favorites persisted with SwiftData. Encapsulates the `ModelContext`
+/// so that the ViewModels don't depend directly on SwiftData.
 ///
-/// Está aislado al `@MainActor` porque `ModelContext` no es `Sendable` y se usa
-/// con el contexto principal del `ModelContainer`.
+/// It is isolated to the `@MainActor` because `ModelContext` is not `Sendable` and is
+/// used with the main context of the `ModelContainer`.
 @MainActor
 final class FavoritesStore {
     private let modelContext: ModelContext
@@ -29,7 +29,7 @@ final class FavoritesStore {
         return count > 0
     }
 
-    /// Alterna el favorito y devuelve el nuevo estado (`true` si quedó marcado).
+    /// Toggles the favorite and returns the new state (`true` if it ended up marked).
     @discardableResult
     func toggle(id: Int, name: String) -> Bool {
         if let existing = favorite(id: id) {

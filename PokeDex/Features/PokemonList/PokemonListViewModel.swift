@@ -1,11 +1,11 @@
 import Foundation
 
-/// ViewModel del listado de Pokémon (MVVM, aislado al `@MainActor`).
+/// ViewModel for the Pokémon list (MVVM, isolated to the `@MainActor`).
 ///
-/// Habla directamente con el `PokemonRepository`. Maneja:
-/// - Carga de la primera página y siguientes (scroll infinito).
-/// - Estado observable de la pantalla (`PokemonListState`).
-/// - Búsqueda local por cualquier elemento (nombre, número o tipo).
+/// Talks directly to the `PokemonRepository`. Handles:
+/// - Loading the first page and subsequent ones (infinite scroll).
+/// - Observable screen state (`PokemonListState`).
+/// - Local search by any element (name, number or type).
 @MainActor
 @Observable
 final class PokemonListViewModel {
@@ -13,28 +13,78 @@ final class PokemonListViewModel {
     private(set) var pokemons: [Pokemon] = []
     private(set) var isLoadingNextPage = false
 
-    /// Texto del buscador (enlazado desde la vista).
+    /// Search field text (bound from the view).
     var searchText = ""
 
-    /// Lista efectiva a mostrar, ya filtrada por el buscador.
+    /// Types selected in the chip bar (additional filter, OR'd together).
+    var selectedTypes: Set<PokemonType> = []
+
+    /// Effective list to display, already filtered by search + types.
     var filteredPokemons: [Pokemon] {
-        Self.filter(pokemons, query: searchText)
+        Self.filter(pokemons, query: searchText, types: selectedTypes)
+    }
+
+    /// Types present in what's already loaded, in `PokemonType`'s canonical order.
+    var availableTypes: [PokemonType] {
+        let present = Set(pokemons.flatMap(\.types))
+        return PokemonType.allCases.filter { $0 != .unknown && present.contains($0) }
     }
 
     var isSearching: Bool {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// Whether any local filter is active (text or types).
+    var isFiltering: Bool {
+        isSearching || !selectedTypes.isEmpty
+    }
+
+    func toggleType(_ type: PokemonType) {
+        if selectedTypes.contains(type) {
+            selectedTypes.remove(type)
+        } else {
+            selectedTypes.insert(type)
+        }
+    }
+
+    /// Ids marked as favorites (in-memory mirror of SwiftData so the row
+    /// reacts without querying the store on every render).
+    private(set) var favoriteIDs: Set<Int> = []
+
     private let repository: PokemonRepository
+    private let favoritesStore: FavoritesStore
     private let pageSize: Int
     private var nextOffset: Int? = 0
 
-    init(repository: PokemonRepository, pageSize: Int = 20) {
+    init(repository: PokemonRepository,
+         favoritesStore: FavoritesStore,
+         pageSize: Int = 20) {
         self.repository = repository
+        self.favoritesStore = favoritesStore
         self.pageSize = pageSize
     }
 
-    /// Punto de entrada de la vista; carga la primera página una sola vez.
+    // MARK: - Favorites
+
+    /// Re-syncs favorites from the store (call when the screen appears).
+    func refreshFavorites() {
+        favoriteIDs = Set(favoritesStore.fetchAll().map(\.id))
+    }
+
+    func isFavorite(_ pokemon: Pokemon) -> Bool {
+        favoriteIDs.contains(pokemon.id)
+    }
+
+    func toggleFavorite(_ pokemon: Pokemon) {
+        let nowFavorite = favoritesStore.toggle(id: pokemon.id, name: pokemon.name)
+        if nowFavorite {
+            favoriteIDs.insert(pokemon.id)
+        } else {
+            favoriteIDs.remove(pokemon.id)
+        }
+    }
+
+    /// View entry point; loads the first page only once.
     func onAppear() async {
         guard pokemons.isEmpty, state == .idle else { return }
         await loadFirstPage()
@@ -47,16 +97,17 @@ final class PokemonListViewModel {
             let page = try await repository.fetchPokemonList(limit: pageSize, offset: 0)
             pokemons = page.items
             nextOffset = page.nextOffset
+            refreshFavorites()
             state = .loaded
         } catch {
             state = .error(Self.message(for: error))
         }
     }
 
-    /// Carga la siguiente página al acercarse al final. No pagina mientras hay
-    /// una búsqueda activa (el filtro es local sobre lo ya cargado).
+    /// Loads the next page when nearing the end. Does not paginate while a
+    /// search is active (the filter is local over what's already loaded).
     func loadNextPageIfNeeded(currentItem: Pokemon) async {
-        guard !isSearching,
+        guard !isFiltering,
               !isLoadingNextPage,
               let offset = nextOffset,
               pokemons.last?.id == currentItem.id else { return }
@@ -76,24 +127,35 @@ final class PokemonListViewModel {
             pokemons.append(contentsOf: page.items)
             nextOffset = page.nextOffset
         } catch {
-            // Fallamos en silencio en paginación para no romper la lista ya
-            // cargada; el offset se conserva para reintentar al hacer scroll.
+            // Fail silently on pagination so we don't break the already
+            // loaded list; the offset is kept to retry when scrolling.
             nextOffset = offset
         }
     }
 
-    // MARK: - Búsqueda (estático y puro → fácil de testear)
+    // MARK: - Filtering (static and pure → easy to test)
 
-    static func filter(_ pokemons: [Pokemon], query: String) -> [Pokemon] {
+    static func filter(_ pokemons: [Pokemon],
+                       query: String,
+                       types: Set<PokemonType> = []) -> [Pokemon] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !term.isEmpty else { return pokemons }
 
         return pokemons.filter { pokemon in
-            pokemon.name.lowercased().contains(term)
-                || pokemon.formattedNumber.lowercased().contains(term)
-                || String(pokemon.id).contains(term)
-                || pokemon.types.contains { $0.rawValue.contains(term) }
+            matchesQuery(pokemon, term: term) && matchesTypes(pokemon, types: types)
         }
+    }
+
+    private static func matchesQuery(_ pokemon: Pokemon, term: String) -> Bool {
+        guard !term.isEmpty else { return true }
+        return pokemon.name.lowercased().contains(term)
+            || pokemon.formattedNumber.lowercased().contains(term)
+            || String(pokemon.id).contains(term)
+            || pokemon.types.contains { $0.rawValue.contains(term) }
+    }
+
+    private static func matchesTypes(_ pokemon: Pokemon, types: Set<PokemonType>) -> Bool {
+        guard !types.isEmpty else { return true }
+        return !Set(pokemon.types).isDisjoint(with: types)
     }
 
     private static func message(for error: Error) -> String {

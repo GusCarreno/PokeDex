@@ -1,10 +1,10 @@
 import Foundation
 import SwiftData
 
-/// Pokémon marcado como favorito, persistido con SwiftData.
+/// Pokémon marked as a favorite, persisted with SwiftData.
 @Model
 final class FavoritePokemon {
-    /// Id de Pokédex; único para evitar duplicados.
+    /// Pokédex id; unique to avoid duplicates.
     @Attribute(.unique) var id: Int
     var name: String
     var addedAt: Date

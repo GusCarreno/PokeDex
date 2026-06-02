@@ -1,16 +1,16 @@
 import UIKit
 
-/// Abstracción de una caché de imágenes remotas.
+/// Abstraction of a remote image cache.
 protocol ImageCaching: Sendable {
     func image(for url: URL) async throws -> UIImage
 }
 
-/// Caché de imágenes en dos niveles, implementada como `actor` para serializar el
-/// acceso a su estado mutable sin locks manuales:
-/// 1. Memoria: `NSCache` (rápida, se purga bajo presión de memoria).
-/// 2. Disco: `URLCache` de la sesión (persiste entre lanzamientos).
+/// Two-level image cache, implemented as an `actor` to serialize
+/// access to its mutable state without manual locks:
+/// 1. Memory: `NSCache` (fast, purged under memory pressure).
+/// 2. Disk: the session's `URLCache` (persists across launches).
 ///
-/// Además deduplica descargas concurrentes de la misma URL.
+/// It also deduplicates concurrent downloads of the same URL.
 actor ImageCache: ImageCaching {
     static let shared = ImageCache()
 
@@ -43,7 +43,7 @@ actor ImageCache: ImageCaching {
         let task = Task<UIImage, Error> { [session] in
             let (data, _) = try await session.data(from: url)
             guard let image = UIImage(data: data) else {
-                throw APIError.decoding("Los datos descargados no son una imagen válida.")
+                throw APIError.decoding("The downloaded data is not a valid image.")
             }
             return image
         }

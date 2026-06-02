@@ -1,6 +1,7 @@
 import SwiftUI
+import Charts
 
-/// Detalle de un Pokémon: imagen grande, tipos, medidas, habilidades y stats.
+/// Detail of a Pokémon: large image, types, measures, abilities and stats.
 struct PokemonDetailView: View {
     @State private var viewModel: PokemonDetailViewModel
 
@@ -20,7 +21,7 @@ struct PokemonDetailView: View {
                         Image(systemName: viewModel.isFavorite ? "heart.fill" : "heart")
                             .foregroundStyle(viewModel.isFavorite ? .red : .secondary)
                     }
-                    .accessibilityLabel(viewModel.isFavorite ? "Quitar de favoritos" : "Agregar a favoritos")
+                    .accessibilityLabel(viewModel.isFavorite ? "Remove from favorites" : "Add to favorites")
                 }
             }
             .task { await viewModel.onAppear() }
@@ -33,11 +34,11 @@ struct PokemonDetailView: View {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .error(let message):
             ContentUnavailableView {
-                Label("No se pudo cargar", systemImage: "exclamationmark.triangle")
+                Label("Couldn’t load", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
-                Button("Reintentar") { Task { await viewModel.load() } }
+                Button("Retry") { Task { await viewModel.load() } }
                     .buttonStyle(.borderedProminent)
             }
         case .loaded(let detail):
@@ -66,17 +67,21 @@ struct PokemonDetailView: View {
                 measures(detail)
 
                 if !detail.abilities.isEmpty {
-                    section("Habilidades") {
+                    section("Abilities") {
                         Text(detail.abilities.map { $0.capitalized }.joined(separator: ", "))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
 
                 if !detail.stats.isEmpty {
-                    section("Estadísticas base") {
-                        VStack(spacing: 8) {
-                            ForEach(detail.stats) { statRow($0) }
-                        }
+                    section("Base stats") {
+                        statsChart(detail.stats)
+                    }
+                }
+
+                if !viewModel.evolution.isEmpty {
+                    section("Evolution chain") {
+                        evolutionRow(viewModel.evolution)
                     }
                 }
             }
@@ -84,25 +89,58 @@ struct PokemonDetailView: View {
         }
     }
 
-    private func measures(_ detail: PokemonDetail) -> some View {
-        HStack(spacing: 32) {
-            labeled("Altura", detail.formattedHeight)
-            labeled("Peso", detail.formattedWeight)
-            if let exp = detail.baseExperience {
-                labeled("Exp. base", "\(exp)")
+    /// Horizontal bar chart of the base stats (Swift Charts).
+    private func statsChart(_ stats: [PokemonStat]) -> some View {
+        Chart(stats) { stat in
+            BarMark(
+                x: .value("Value", stat.value),
+                y: .value("Stat", stat.displayName)
+            )
+            .foregroundStyle(.tint)
+            .annotation(position: .trailing) {
+                Text("\(stat.value)")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .chartXScale(domain: 0...255)
+        .chartXAxis(.hidden)
+        .frame(height: CGFloat(stats.count) * 34)
+    }
+
+    /// Evolution stages; each navigates to its own detail.
+    private func evolutionRow(_ stages: [EvolutionStage]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                ForEach(Array(stages.enumerated()), id: \.element.id) { index, stage in
+                    if index > 0 {
+                        Image(systemName: "arrow.right")
+                            .foregroundStyle(.secondary)
+                    }
+                    NavigationLink(value: Route.pokemonDetail(id: stage.id, name: stage.name)) {
+                        VStack(spacing: 4) {
+                            CachedAsyncImage(url: stage.imageURL)
+                                .frame(width: 72, height: 72)
+                                .background(Color(.secondarySystemBackground))
+                                .clipShape(Circle())
+                            Text(stage.displayName)
+                                .font(.caption)
+                                .foregroundStyle(stage.id == viewModel.id ? Color.accentColor : .primary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
     }
 
-    private func statRow(_ stat: PokemonStat) -> some View {
-        HStack {
-            Text(stat.displayName)
-                .font(.subheadline)
-                .frame(width: 130, alignment: .leading)
-            ProgressView(value: Double(min(stat.value, 200)), total: 200)
-            Text("\(stat.value)")
-                .font(.subheadline.monospacedDigit())
-                .frame(width: 40, alignment: .trailing)
+    private func measures(_ detail: PokemonDetail) -> some View {
+        HStack(spacing: 32) {
+            labeled("Height", detail.formattedHeight)
+            labeled("Weight", detail.formattedWeight)
+            if let exp = detail.baseExperience {
+                labeled("Base exp.", "\(exp)")
+            }
         }
     }
 

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Describe un endpoint relativo a la `baseURL` del `APIClient`.
+/// Describes an endpoint relative to the `APIClient`'s `baseURL`.
 struct Endpoint: Sendable {
     let path: String
     let queryItems: [URLQueryItem]
@@ -10,7 +10,7 @@ struct Endpoint: Sendable {
         self.queryItems = queryItems
     }
 
-    /// Construye la URL absoluta combinando `baseURL` + path + query.
+    /// Builds the absolute URL by combining `baseURL` + path + query.
     func url(baseURL: URL) -> URL? {
         guard var components = URLComponents(
             url: baseURL.appendingPathComponent(path),
@@ -24,7 +24,7 @@ struct Endpoint: Sendable {
     }
 }
 
-// MARK: - Endpoints de la PokéAPI
+// MARK: - PokéAPI Endpoints
 
 extension Endpoint {
     /// `GET /pokemon?limit=&offset=`
@@ -41,5 +41,15 @@ extension Endpoint {
     /// `GET /pokemon/{id}`
     static func pokemonDetail(id: Int) -> Endpoint {
         Endpoint(path: "pokemon/\(id)")
+    }
+
+    /// `GET /pokemon-species/{id}`
+    static func pokemonSpecies(id: Int) -> Endpoint {
+        Endpoint(path: "pokemon-species/\(id)")
+    }
+
+    /// `GET /evolution-chain/{id}`
+    static func evolutionChain(id: Int) -> Endpoint {
+        Endpoint(path: "evolution-chain/\(id)")
     }
 }
