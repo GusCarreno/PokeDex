@@ -36,13 +36,13 @@ struct FavoritesTests {
         let context = SwiftDataTestSupport.makeInMemoryContext()
         let store = FavoritesStore(modelContext: context)
 
-        context.insert(FavoritePokemon(id: 1, name: "bulbasaur",
+        context.insert(FavoritePokemon(pokemonID: 1, name: "bulbasaur",
                                        addedAt: Date(timeIntervalSince1970: 100)))
-        context.insert(FavoritePokemon(id: 4, name: "charmander",
+        context.insert(FavoritePokemon(pokemonID: 4, name: "charmander",
                                        addedAt: Date(timeIntervalSince1970: 200)))
         try? context.save()
 
-        #expect(store.fetchAll().map(\.id) == [4, 1]) // the most recent first
+        #expect(store.fetchAll().map(\.pokemonID) == [4, 1]) // the most recent first
     }
 
     @Test("FavoritesViewModel: reload publishes favorites and remove deletes them")

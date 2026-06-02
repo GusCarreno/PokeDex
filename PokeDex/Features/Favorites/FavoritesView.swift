@@ -33,7 +33,7 @@ struct FavoritesView: View {
         } else {
             List {
                 ForEach(viewModel.favorites) { favorite in
-                    NavigationLink(value: Route.pokemonDetail(id: favorite.id, name: favorite.name)) {
+                    NavigationLink(value: Route.pokemonDetail(id: favorite.pokemonID, name: favorite.name)) {
                         HStack(spacing: 12) {
                             Text(favorite.formattedNumber)
                                 .font(.subheadline.monospacedDigit())

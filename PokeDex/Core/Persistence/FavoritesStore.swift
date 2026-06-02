@@ -30,11 +30,7 @@ final class FavoritesStore {
     }
 
     func isFavorite(id: Int) -> Bool {
-        let descriptor = FetchDescriptor<FavoritePokemon>(
-            predicate: #Predicate { $0.id == id }
-        )
-        let count = (try? modelContext.fetchCount(descriptor)) ?? 0
-        return count > 0
+        favorite(id: id) != nil
     }
 
     /// Toggles the favorite and returns the new state (`true` if it ended up marked).
@@ -45,7 +41,7 @@ final class FavoritesStore {
             try? modelContext.save()
             return false
         } else {
-            modelContext.insert(FavoritePokemon(id: id, name: name))
+            modelContext.insert(FavoritePokemon(pokemonID: id, name: name))
             try? modelContext.save()
             return true
         }
@@ -57,9 +53,10 @@ final class FavoritesStore {
     }
 
     private func favorite(id: Int) -> FavoritePokemon? {
-        let descriptor = FetchDescriptor<FavoritePokemon>(
-            predicate: #Predicate { $0.id == id }
+        var descriptor = FetchDescriptor<FavoritePokemon>(
+            predicate: #Predicate { $0.pokemonID == id }
         )
+        descriptor.fetchLimit = 1
         return try? modelContext.fetch(descriptor).first
     }
 }

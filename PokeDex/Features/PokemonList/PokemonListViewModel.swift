@@ -76,7 +76,7 @@ final class PokemonListViewModel {
 
     /// Re-syncs favorites from the store (call when the screen appears).
     func refreshFavorites() {
-        favoriteIDs = Set(favoritesStore.fetchAll().map(\.id))
+        favoriteIDs = Set(favoritesStore.fetchAll().map(\.pokemonID))
     }
 
     func isFavorite(_ pokemon: Pokemon) -> Bool {
